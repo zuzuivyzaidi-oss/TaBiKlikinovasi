@@ -1,0 +1,2748 @@
+```html
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>TaBiKlik - Taman Tema Fantasi</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Quicksand:wght@500;700;800&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+    
+    <!-- React & ReactDOM (Standalone) -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    
+    <!-- Babel Standalone untuk JSX -->
+    <script src="https://unpkg.com/@babel/standalone@7.23.6/babel.min.js"></script>
+
+    <style>
+        /* ==================================================================== */
+        /* 1. GAYA HALAMAN UTAMA (TAMAN TEMA)                                   */
+        /* ==================================================================== */
+        :root {
+            --glass-bg: rgba(255, 255, 255, 0.25); --glass-border: rgba(255, 255, 255, 0.4); --glass-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.2);
+            --glow-1: #ff007f; --glow-2: #00f0ff; --glow-3: #ffdd00;
+        }
+
+        body { font-family: 'Fredoka', sans-serif; margin: 0; overflow-x: hidden; background: linear-gradient(180deg, #60A5FA 0%, #BAE6FD 50%, #E0F2FE 100%); min-height: 100vh; user-select: none; -webkit-user-select: none; }
+
+        .glass-card { background: var(--glass-bg); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 2px solid var(--glass-border); box-shadow: var(--glass-shadow); border-radius: 24px; transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); position: relative; overflow: hidden; cursor: pointer; }
+        .glass-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0; border-radius: 24px; padding: 3px; background: linear-gradient(45deg, var(--glow-1), var(--glow-2), var(--glow-3)); -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0); -webkit-mask-composite: xor; mask-composite: exclude; opacity: 0.5; transition: opacity 0.4s ease; }
+        .glass-card.hover-scale:hover { transform: translateY(-10px) scale(1.02); box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2), 0 0 20px var(--glow-2); }
+        .glass-card.hover-scale:hover::before { opacity: 1; animation: borderRotate 3s linear infinite; }
+
+        .rainbow-btn { background: linear-gradient(45deg, #ec4899, #f59e0b, #eab308, #10b981, #3b82f6, #8b5cf6); background-size: 300% 300%; animation: gradient-shift 4s ease infinite; border: 3px solid rgba(255,255,255,0.6); box-shadow: 0 0 25px rgba(255, 215, 0, 0.8), inset 0 0 15px rgba(255,255,255,0.4); position: relative; z-index: 20; cursor: pointer; }
+        .rainbow-btn:hover { box-shadow: 0 0 40px rgba(255, 215, 0, 1), inset 0 0 20px rgba(255,255,255,0.6); }
+
+        @keyframes gradient-shift { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+        @keyframes borderRotate { 100% { filter: hue-rotate(360deg); } }
+        @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-20px); } }
+        @keyframes float-cloud { 0% { transform: translateX(110vw); } 100% { transform: translateX(-20vw); } }
+        @keyframes spin-slow { 100% { transform: rotate(360deg); } }
+        @keyframes roller-coaster-move { 0% { transform: translateX(-100px) translateY(0) rotate(0); } 25% { transform: translateX(25vw) translateY(-50px) rotate(-15deg); } 50% { transform: translateX(50vw) translateY(20px) rotate(10deg); } 75% { transform: translateX(75vw) translateY(-30px) rotate(-5deg); } 100% { transform: translateX(110vw) translateY(0) rotate(0); } }
+        @keyframes glowText { 0%, 100% { text-shadow: 0 0 10px #fff, 0 0 20px #fff, 0 0 30px #ff00de, 0 0 40px #ff00de; } 50% { text-shadow: 0 0 5px #fff, 0 0 10px #fff, 0 0 15px #00f0ff, 0 0 20px #00f0ff; } }
+        @keyframes twinkle { 0%, 100% { opacity: 0.2; transform: scale(0.8); } 50% { opacity: 1; transform: scale(1.2); } }
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: translateY(0); } }
+
+        .animate-float { animation: float 6s ease-in-out infinite; }
+        .animate-float-delay { animation: float 7s ease-in-out infinite 2s; }
+        .animate-glow { animation: glowText 3s ease-in-out infinite; }
+        .animate-fade-in-up { animation: fadeInUp 0.8s ease-out forwards; opacity: 0; }
+        .delay-100 { animation-delay: 0.1s; } .delay-200 { animation-delay: 0.2s; } .delay-300 { animation-delay: 0.3s; }
+        .bg-element { position: absolute; pointer-events: none; z-index: 0; }
+        
+        .rainbow { position: absolute; width: 150vw; height: 150vw; left: -25vw; top: -50vw; border-radius: 50%; box-shadow: inset 0 0 0 20px rgba(255, 0, 0, 0.4), inset 0 0 0 40px rgba(255, 127, 0, 0.4), inset 0 0 0 60px rgba(255, 255, 0, 0.4), inset 0 0 0 80px rgba(0, 255, 0, 0.4), inset 0 0 0 100px rgba(0, 0, 255, 0.4), inset 0 0 0 120px rgba(75, 0, 130, 0.4), inset 0 0 0 140px rgba(148, 0, 211, 0.4); opacity: 0.3; z-index: 0; }
+
+        #effects-canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 50; }
+        .main-wrapper { position: relative; z-index: 10; min-height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+
+        ::-webkit-scrollbar { display: none; }
+
+        /* ==================================================================== */
+        /* 2. GAYA OVERLAY DAN PERMAINAN                                        */
+        /* ==================================================================== */
+        .overlay-container { font-family: 'Quicksand', sans-serif; }
+        .overlay-container .font-header { font-family: "Times New Roman", Times, serif; font-weight: 900; letter-spacing: 0.5px; }
+        .overlay-container .pop-in { animation: popIn 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
+        @keyframes popIn { 0% { transform: scale(0.85); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+        
+        .overlay-container .rainbow-3d-text { background: linear-gradient(to right, #ff7171, #ffb03a, #fce83a, #9cfc3a, #3afc9c, #3afce8, #3a9cfc, #8a3afc, #f83afc); -webkit-background-clip: text; color: transparent; text-shadow: 2px 2px 0px #fff, 4px 4px 0px rgba(0,0,0,0.3), 0 0 30px rgba(255,255,255,0.8); background-size: 200% auto; animation: shine 4s linear infinite; }
+        @keyframes shine { to { background-position: 200% center; } }
+
+        .overlay-container .gold-glow-text { color: #fde047; text-shadow: 0 0 10px rgba(253, 224, 71, 0.8), 0 0 20px rgba(253, 224, 71, 0.4); }
+        .overlay-container .glass-panel { background: rgba(0, 0, 0, 0.45); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 2px solid rgba(255, 255, 255, 0.3); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5), inset 0 0 20px rgba(255,255,255,0.1); }
+        .overlay-container .welcome-title { color: #ffffff; text-shadow: 1px 1px 0px #7c3aed, 2px 2px 0px #7c3aed, 3px 3px 0px #db2777, 4px 4px 0px #ea580c, 0 0 25px rgba(253, 224, 71, 0.9), 0 0 50px rgba(253, 224, 71, 0.6); }
+        .overlay-container .magic-sunset-panel { background: linear-gradient(135deg, #2e1065 0%, #3b0764 20%, #db2777 55%, #ea580c 85%, #451a03 100%); border: 4px solid rgba(255, 255, 255, 0.35); box-shadow: 0 20px 60px rgba(0, 0, 0, 0.75), 0 0 35px rgba(236, 72, 153, 0.3), inset 0 0 30px rgba(255, 255, 255, 0.15); }
+        .overlay-container .welcome-btn { background: linear-gradient(to bottom, #fde047, #f59e0b); box-shadow: 0 8px 25px rgba(245, 158, 11, 0.6), inset 0 4px 10px rgba(255, 255, 255, 0.6); border: 2px solid #fef08a; text-shadow: 1px 1px 2px rgba(0,0,0,0.5); }
+        .overlay-container .welcome-btn:hover { background: linear-gradient(to bottom, #fef08a, #fbbf24); box-shadow: 0 12px 30px rgba(245, 158, 11, 0.8), inset 0 4px 15px rgba(255, 255, 255, 0.8); }
+        
+        .overlay-container .magical-sparkle { position: absolute; background: white; border-radius: 50%; box-shadow: 0 0 10px white, 0 0 20px #fce83a; animation: float-sparkle infinite ease-in-out; pointer-events: none; }
+        @keyframes float-sparkle { 0%, 100% { transform: translateY(0) scale(1); opacity: 0.3; } 50% { transform: translateY(-30px) scale(1.5); opacity: 1; } }
+
+        .overlay-container .touch-btn { background: rgba(255, 255, 255, 0.25); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border: 2px solid rgba(255, 255, 255, 0.5); touch-action: manipulation; }
+        .overlay-container .touch-btn:active { transform: scale(0.88); background: rgba(255, 255, 255, 0.5); }
+
+        /* ==================================================================== */
+        /* 3. GAYA KHUSUS BUKU NOTA (REACT APP)                                 */
+        /* ==================================================================== */
+        .nota-app-container { font-family: 'Nunito', sans-serif; }
+        .font-fredoka { font-family: 'Fredoka', sans-serif; }
+        
+        @keyframes spin-slow-react { 100% { transform: rotate(360deg); } }
+        @keyframes float-react { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-15px); } }
+        @keyframes float-slow-react { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-25px); } }
+        @keyframes move-clouds { 0% { transform: translateX(100vw); } 100% { transform: translateX(-20vw); } }
+        @keyframes bounce-bear { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-10px) scale(1.05); } }
+        @keyframes pulse-glow { 0%, 100% { filter: drop-shadow(0 0 5px rgba(255,215,0,0.5)); } 50% { filter: drop-shadow(0 0 20px rgba(255,215,0,0.9)); } }
+        @keyframes confetti-fall { 0% { transform: translateY(-100vh) rotate(0deg); opacity: 1; } 100% { transform: translateY(100vh) rotate(360deg); opacity: 0; } }
+        @keyframes coaster-move { 0% { left: -20%; bottom: 20%; transform: rotate(-10deg); } 50% { left: 50%; bottom: 40%; transform: rotate(0deg); } 100% { left: 120%; bottom: 10%; transform: rotate(15deg); } }
+
+        .animate-spin-slow-react { animation: spin-slow-react 20s linear infinite; }
+        .animate-float-react { animation: float-react 3s ease-in-out infinite; }
+        .animate-float-slow-react { animation: float-slow-react 5s ease-in-out infinite; }
+        .animate-bounce-bear { animation: bounce-bear 2s ease-in-out infinite; }
+        .animate-pulse-glow { animation: pulse-glow 2s infinite; }
+        
+        .nota-app-container ::-webkit-scrollbar { width: 8px; }
+        .nota-app-container ::-webkit-scrollbar-track { background: #fdf2f8; border-radius: 10px; }
+        .nota-app-container ::-webkit-scrollbar-thumb { background: #f472b6; border-radius: 10px; }
+        .text-shadow-title { text-shadow: 3px 3px 0px #ec4899, 6px 6px 0px #c026d3; }
+    </style>
+</head>
+<body class="text-gray-800 antialiased selection:bg-pink-300 selection:text-pink-900">
+
+    <canvas id="effects-canvas"></canvas>
+
+    <!-- Latar Belakang Animasi Utama -->
+    <div class="rainbow"></div>
+    <div class="bg-element opacity-80" style="top: 10%; animation: float-cloud 40s linear infinite;">☁️ <span class="text-6xl">☁️</span></div>
+    <div class="bg-element opacity-60" style="top: 25%; animation: float-cloud 60s linear infinite 10s;"><span class="text-8xl">☁️</span></div>
+    <div class="bg-element opacity-90" style="top: 5%; animation: float-cloud 50s linear infinite -20s;">☁️</div>
+    <div class="bg-element text-yellow-300 text-2xl" style="top: 15%; left: 20%; animation: twinkle 3s infinite;">⭐</div>
+    <div class="bg-element text-yellow-300 text-xl" style="top: 8%; left: 80%; animation: twinkle 4s infinite 1s;">✨</div>
+    <div class="bg-element text-yellow-300 text-3xl" style="top: 30%; left: 90%; animation: twinkle 2.5s infinite 0.5s;">⭐</div>
+    <div class="bg-element text-white text-xl" style="top: 40%; left: 10%; animation: twinkle 5s infinite 2s;">✨</div>
+    <div class="bg-element text-5xl animate-float" style="top: 20%; left: 10%;">🎈</div>
+    <div class="bg-element text-6xl animate-float-delay" style="top: 35%; right: 15%;">🎈</div>
+    <div class="bg-element text-4xl animate-float" style="top: 15%; right: 40%; animation-duration: 8s;">🎈</div>
+    
+    <div class="bg-element" style="bottom: -20px; left: -50px; opacity: 0.8;"><div style="font-size: 300px; animation: spin-slow 40s linear infinite; transform-origin: center;">🎡</div></div>
+    <div class="bg-element" style="bottom: 20px; right: 5vw; font-size: 150px; opacity: 0.9;">🏰</div>
+    <div class="bg-element" style="bottom: 150px; left: 0; font-size: 60px; animation: roller-coaster-move 15s linear infinite;">🎢</div>
+
+    <div class="fixed bottom-0 left-0 w-full flex justify-between px-4 text-4xl pb-2 z-0 pointer-events-none opacity-80" style="text-shadow: 0 4px 6px rgba(0,0,0,0.1);">
+        <span>🌸</span><span>🌼</span><span>🌺</span><span>🌻</span><span>🌸</span><span>🌼</span><span>🌺</span><span>🌻</span><span>🌸</span><span>🌼</span>
+    </div>
+
+    <!-- ========================================================================================= -->
+    <!-- HALAMAN UTAMA (TAMAN TEMA TABIKLIK)                                                       -->
+    <!-- ========================================================================================= -->
+    <div class="main-wrapper transition-opacity duration-500" id="main-content">
+        
+        <header class="w-full text-center pt-12 pb-8 relative z-20">
+            <div class="inline-block animate-float">
+                <h1 class="text-5xl md:text-7xl font-extrabold text-white tracking-wider animate-glow mb-3">
+                    <span class="inline-block animate-pulse">🎡</span> TaBiKlik
+                </h1>
+            </div>
+            <br>
+            <p class="text-xl md:text-2xl text-blue-900 font-bold drop-shadow-md bg-white/40 inline-block px-6 py-2 rounded-full backdrop-blur-sm border border-white/50 animate-fade-in-up delay-100">
+                ✨ Dunia Penjodoh Bilangan di Hujung Jari Anda! 📚🎠
+            </p>
+        </header>
+
+        <main class="flex-grow container mx-auto px-4 py-4 relative z-20 flex items-center justify-center">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 w-full max-w-7xl">
+                
+                <!-- KOLUM 1: NOTA -->
+                <div class="glass-card hover-scale flex flex-col p-5 animate-fade-in-up delay-100 group sound-hover" id="card-nota">
+                    <div class="text-center mb-4 border-b-2 border-white/30 pb-3 relative z-10 pointer-events-none">
+                        <div class="text-6xl mb-2 transform group-hover:scale-125 group-hover:-rotate-6 transition-transform duration-300 drop-shadow-lg">📝</div>
+                        <h2 class="text-3xl font-bold text-pink-600 drop-shadow-[0_2px_2px_rgba(255,255,255,0.8)]">NOTA</h2>
+                    </div>
+                    <div class="flex-grow min-h-[500px] w-full bg-gradient-to-b from-pink-200/20 to-rose-200/20 rounded-2xl border-2 border-dashed border-pink-300 flex flex-col items-center justify-center relative overflow-hidden p-6 text-center shadow-inner pointer-events-none">
+                        <div class="absolute inset-0 pointer-events-none overflow-hidden opacity-50">
+                            <span class="absolute top-10 right-4 text-3xl animate-float">🍯</span>
+                            <span class="absolute bottom-10 left-4 text-4xl animate-float-delay">🐻</span>
+                            <span class="absolute top-1/2 left-6 text-2xl animate-float">📚</span>
+                        </div>
+                        <div class="text-8xl mb-6 animate-bounce drop-shadow-[0_10px_15px_rgba(0,0,0,0.3)] z-10">📖</div>
+                        <h3 class="text-3xl font-extrabold text-white mb-2 drop-shadow-md z-10">Buku Nota Pintar</h3>
+                        <p class="text-pink-900 font-bold mb-8 z-10 bg-white/40 px-4 py-1 rounded-full backdrop-blur-sm">Sedia untuk dihafal!</p>
+                        
+                        <button id="btnOpenNota" class="pointer-events-auto rainbow-btn py-4 px-8 text-white font-bold text-xl rounded-full transform transition-all active:scale-95 shadow-[0_0_20px_rgba(244,114,182,0.5)] z-20 w-full max-w-[250px]">
+                            🚀 BUKA NOTA
+                        </button>
+                    </div>
+                </div>
+
+                <!-- KOLUM 2: LATIHAN -->
+                <div class="glass-card hover-scale flex flex-col p-5 animate-fade-in-up delay-200 group sound-hover" id="card-latihan">
+                    <div class="text-center mb-4 border-b-2 border-white/30 pb-3 relative z-10 pointer-events-none">
+                        <div class="text-6xl mb-2 transform group-hover:scale-125 group-hover:rotate-6 transition-transform duration-300 drop-shadow-lg">✏️</div>
+                        <h2 class="text-3xl font-bold text-blue-600 drop-shadow-[0_2px_2px_rgba(255,255,255,0.8)]">LATIHAN</h2>
+                    </div>
+                    <div class="flex-grow min-h-[500px] w-full bg-gradient-to-b from-blue-200/20 to-cyan-200/20 rounded-2xl border-2 border-dashed border-blue-300 flex flex-col items-center justify-center relative overflow-hidden p-6 text-center shadow-inner pointer-events-none">
+                        <div class="absolute inset-0 pointer-events-none overflow-hidden opacity-50">
+                            <span class="absolute top-10 right-4 text-3xl animate-float">🧩</span>
+                            <span class="absolute bottom-10 left-4 text-4xl animate-float-delay">💡</span>
+                            <span class="absolute top-1/2 left-6 text-2xl animate-float">🎯</span>
+                        </div>
+                        <div class="text-8xl mb-6 animate-bounce drop-shadow-[0_10px_15px_rgba(0,0,0,0.3)] z-10">📝</div>
+                        <h3 class="text-3xl font-extrabold text-white mb-2 drop-shadow-md z-10">Uji Minda</h3>
+                        <p class="text-blue-900 font-bold mb-8 z-10 bg-white/40 px-4 py-1 rounded-full backdrop-blur-sm">Cabaran Genially Menanti!</p>
+                        
+                        <button id="btnOpenLatihan" class="pointer-events-auto rainbow-btn py-4 px-8 text-white font-bold text-xl rounded-full transform transition-all active:scale-95 shadow-[0_0_20px_rgba(56,189,248,0.5)] z-20 w-full max-w-[250px]">
+                            🚀 MULA LATIHAN
+                        </button>
+                    </div>
+                </div>
+
+                <!-- KOLUM 3: PERMAINAN -->
+                <div class="glass-card hover-scale flex flex-col p-5 animate-fade-in-up delay-300 group sound-hover" id="card-permainan">
+                    <div class="text-center mb-4 border-b-2 border-white/30 pb-3 relative z-10 pointer-events-none">
+                        <div class="text-6xl mb-2 transform group-hover:scale-125 group-hover:-rotate-12 transition-transform duration-300 drop-shadow-lg">🎮</div>
+                        <h2 class="text-3xl font-bold text-purple-600 drop-shadow-[0_2px_2px_rgba(255,255,255,0.8)]">PERMAINAN</h2>
+                    </div>
+                    <div class="flex-grow min-h-[500px] w-full bg-gradient-to-b from-purple-200/20 to-pink-200/20 rounded-2xl border-2 border-dashed border-purple-300 flex flex-col items-center justify-center relative overflow-hidden p-6 text-center shadow-inner pointer-events-none">
+                        <div class="absolute inset-0 pointer-events-none overflow-hidden opacity-50">
+                            <span class="absolute top-10 left-4 text-3xl animate-float">☁️</span>
+                            <span class="absolute bottom-10 right-4 text-4xl animate-float-delay">⭐</span>
+                            <span class="absolute top-1/2 right-6 text-2xl animate-float">🎈</span>
+                        </div>
+                        <div class="text-8xl mb-6 animate-bounce drop-shadow-[0_10px_15px_rgba(0,0,0,0.3)] z-10">🕹️</div>
+                        <h3 class="text-3xl font-extrabold text-white mb-2 drop-shadow-md z-10">Paubil Anjal</h3>
+                        <p class="text-purple-900 font-bold mb-8 z-10 bg-white/40 px-4 py-1 rounded-full backdrop-blur-sm">Lompat awan & uji minda!</p>
+                        
+                        <button id="btnOpenGame" class="pointer-events-auto rainbow-btn py-4 px-8 text-white font-bold text-xl rounded-full transform transition-all active:scale-95 shadow-[0_0_20px_rgba(236,72,153,0.5)] z-20 w-full max-w-[250px]">
+                            🚀 MAIN SEKARANG
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+
+        <footer class="w-full text-center py-4 relative z-20 bg-white/30 backdrop-blur-md border-t border-white/50 mt-6">
+            <p class="text-blue-900 font-bold text-base">✨ Dibina dengan ❤️ untuk Pembelajaran yang Menyeronokkan! 🎢</p>
+        </footer>
+    </div>
+
+
+    <!-- ========================================================================================= -->
+    <!-- OVERLAY 1: NOTA (REACT APP CONTAINER)                                                     -->
+    <!-- ========================================================================================= -->
+    <div id="notaOverlay" class="fixed inset-0 z-[100] hidden flex-col items-center justify-center bg-gray-900/95 backdrop-blur-xl opacity-0 transition-opacity duration-500 md:p-6 p-2">
+        <button id="btnCloseNota" class="absolute top-4 right-4 md:top-6 md:right-6 z-[110] bg-rose-500 hover:bg-rose-600 text-white w-12 h-12 rounded-full font-bold text-2xl shadow-[0_0_15px_rgba(225,29,72,0.5)] border-2 border-white/50 flex items-center justify-center transition-transform hover:scale-110 active:scale-95" title="Tutup Nota">✖</button>
+        <div id="react-nota-root" class="relative w-full max-w-6xl h-[90vh] md:h-full md:rounded-3xl shadow-[0_20px_60px_rgba(0,0,0,0.8)] overflow-hidden border-4 border-white/40 bg-pink-50 rounded-2xl">
+            <!-- React Content Will Render Here -->
+            <div class="w-full h-full flex flex-col items-center justify-center text-2xl font-bold text-pink-600 animate-pulse bg-pink-50">
+                <span class="text-6xl mb-4">🐻🍯</span>
+                Memuatkan Buku Nota Pintar...
+            </div>
+        </div>
+    </div>
+
+
+    <!-- ========================================================================================= -->
+    <!-- OVERLAY 2: LATIHAN (GENIALLY CONTAINER)                                                   -->
+    <!-- ========================================================================================= -->
+    <div id="latihanOverlay" class="overlay-container fixed inset-0 z-[100] hidden flex-col items-center justify-center bg-gray-900/95 backdrop-blur-xl opacity-0 transition-opacity duration-500 p-2 md:p-6">
+        <button id="btnCloseLatihan" class="absolute top-4 right-4 md:top-6 md:right-6 z-[110] bg-rose-500 hover:bg-rose-600 text-white w-12 h-12 rounded-full font-bold text-2xl shadow-[0_0_15px_rgba(225,29,72,0.5)] border-2 border-white/50 flex items-center justify-center transition-transform hover:scale-110 active:scale-95" title="Tutup Latihan">✖</button>
+        <div class="relative w-full max-w-5xl aspect-[16/9] bg-white overflow-hidden rounded-3xl shadow-[0_20px_60px_rgba(0,0,0,0.8)] flex flex-col border-4 border-white/40">
+            <iframe id="geniallyFrame" title="Latihan Penjodoh Bilangan Genially" frameborder="0" width="100%" height="100%" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%;" src="" allowscriptaccess="always" allowfullscreen="true" scrolling="yes" allownetworking="all"></iframe>
+        </div>
+    </div>
+
+
+    <!-- ========================================================================================= -->
+    <!-- OVERLAY 3: PERMAINAN (PAUBIL ANJAL CONTAINER - KOD ASAL ANDA 100%)                       -->
+    <!-- ========================================================================================= -->
+    <div id="gameOverlay" class="overlay-container fixed inset-0 z-[100] hidden flex-col items-center justify-center bg-gray-900/95 backdrop-blur-xl opacity-0 transition-opacity duration-500 p-2 md:p-6">
+        <button id="btnCloseGame" class="absolute top-4 right-4 md:top-6 md:right-6 z-[110] bg-rose-500 hover:bg-rose-600 text-white w-12 h-12 rounded-full font-bold text-2xl shadow-[0_0_15px_rgba(225,29,72,0.5)] border-2 border-white/50 flex items-center justify-center transition-transform hover:scale-110 active:scale-95" title="Tutup Permainan">✖</button>
+
+        <div id="gameContainer" class="relative w-full max-w-6xl aspect-[16/9] bg-[#bae6fd] overflow-hidden md:rounded-[2.5rem] rounded-2xl shadow-2xl border-4 border-white/80 flex flex-col">
+            
+            <!-- ================= HUD BAR (ATAS) ================= -->
+            <div id="hud" class="absolute top-0 left-0 right-0 z-10 p-4 flex justify-between items-center pointer-events-none hidden">
+                <div class="flex items-center gap-3">
+                    <div class="bg-white/90 backdrop-blur-md px-4 py-1.5 rounded-full shadow-[0_4px_10px_rgba(0,0,0,0.2)] flex items-center gap-1.5 border border-white/50">
+                        <span class="text-xs text-gray-500 font-bold">⭐ SKOR:</span>
+                        <span id="scoreText" class="text-sm font-header text-amber-500">0</span>
+                    </div>
+                </div>
+
+                <div class="bg-white/95 backdrop-blur-md px-5 py-2 rounded-full shadow-[0_4px_15px_rgba(0,0,0,0.2)] flex items-center gap-2 border-2 border-blue-200">
+                    <span id="cloudEmoji" class="text-sm animate-bounce drop-shadow-md">🎯</span>
+                    <span class="text-xs text-gray-600 font-bold uppercase tracking-wider">Soalan Betul:</span>
+                    <span id="correctProgressText" class="text-base font-header text-emerald-600">0 / 10</span>
+                </div>
+
+                <div class="flex items-center gap-3">
+                    <div class="bg-white/90 backdrop-blur-md px-4 py-1.5 rounded-full shadow-[0_4px_10px_rgba(0,0,0,0.2)] flex items-center gap-1.5 border border-white/50">
+                        <span class="text-sm drop-shadow-md">🪙</span>
+                        <span id="coinCountText" class="text-sm font-bold text-amber-600 font-header">0</span>
+                    </div>
+                    <button id="audioToggleBtn" class="pointer-events-auto w-10 h-10 flex items-center justify-center bg-amber-500 hover:bg-amber-600 active:scale-95 text-white font-bold rounded-full shadow-lg border-2 border-white/50 transition-all text-lg">
+                        🔊
+                    </button>
+                </div>
+            </div>
+
+            <!-- ================= PENJEJAK KETINGGIAN SISI ================= -->
+            <div id="altitudeTracker" class="absolute right-4 top-24 bottom-24 w-8 bg-black/30 backdrop-blur-md rounded-full border border-white/30 p-1 flex flex-col justify-between items-center z-10 pointer-events-none hidden shadow-[0_0_15px_rgba(0,0,0,0.3)]">
+                <span class="text-sm text-yellow-300 font-header drop-shadow-lg">🏁</span>
+                <div class="relative w-2 flex-1 bg-black/40 rounded-full my-2 flex flex-col justify-end overflow-hidden border border-white/10">
+                    <div id="altitudeProgressFill" class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-emerald-400 via-yellow-400 to-rose-400 rounded-full transition-all duration-500" style="height: 0%;"></div>
+                    <div id="altitudePauIcon" class="absolute left-1/2 -translate-x-1/2 text-xl transition-all duration-500 drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]" style="bottom: 0%; z-index: 20;">🥟</div>
+                </div>
+                <span class="text-[10px] text-white font-bold uppercase tracking-wider drop-shadow-md">Mula</span>
+            </div>
+
+            <!-- ================= CANVAS UTAMA PERMAINAN ================= -->
+            <canvas id="gameCanvas" class="absolute inset-0 w-full h-full bg-gradient-to-b from-[#38bdf8] to-[#bae6fd] z-0"></canvas>
+
+            <!-- ================= SKRIN UTAMA 1 ================= -->
+            <div id="startScreen" class="absolute inset-0 z-20 flex flex-col items-center justify-center text-center bg-gradient-to-b from-purple-900/70 via-pink-800/60 to-blue-900/80 backdrop-blur-[4px] overflow-y-auto pt-6 pb-6 px-4">
+                <div id="sparkleContainer1" class="absolute inset-0 pointer-events-none overflow-hidden"></div>
+                <div class="relative z-10 animate-[popIn_0.8s_ease-out_forwards]">
+                    <h1 class="rainbow-3d-text text-5xl md:text-7xl lg:text-8xl mt-4 mb-2 uppercase tracking-wide">PAUBIL<br>ANJAL</h1>
+                </div>
+                <p class="gold-glow-text text-sm md:text-lg lg:text-xl font-bold max-w-2xl mx-auto mb-8 z-10 tracking-wide leading-relaxed">✨ Bersuka ria menimba ilmu, melompat gagah menggapai mercu kejayaan. ✨</p>
+                <div class="flex flex-col md:flex-row items-center justify-center gap-5 mb-8 z-10 w-full px-4">
+                    <div class="w-24 h-24 md:w-28 md:h-28 relative animate-bounce shrink-0 drop-shadow-[0_10px_20px_rgba(0,0,0,0.5)]">
+                        <div class="absolute inset-0 bg-gradient-to-b from-[#fffbeb] via-[#fef3c7] to-[#fbcfe8] rounded-[40%_40%_50%_50%] border-4 border-amber-500 shadow-[0_0_25px_rgba(255,255,255,0.7)]">
+                            <div class="absolute top-[40%] left-[22%] w-3 h-4 bg-slate-800 rounded-full"><div class="absolute top-0.5 right-0.5 w-1 h-1.5 bg-white rounded-full"></div></div>
+                            <div class="absolute top-[40%] right-[22%] w-3 h-4 bg-slate-800 rounded-full"><div class="absolute top-0.5 right-0.5 w-1 h-1.5 bg-white rounded-full"></div></div>
+                            <div class="absolute top-[50%] left-[10%] w-4 h-2.5 bg-rose-400/60 rounded-full blur-[1px]"></div><div class="absolute top-[50%] right-[10%] w-4 h-2.5 bg-rose-400/60 rounded-full blur-[1px]"></div>
+                            <div class="absolute top-[55%] left-[50%] -translate-x-1/2 w-4 h-4 border-b-[3px] border-amber-900 rounded-full"></div>
+                        </div>
+                    </div>
+                    <div class="bg-white/95 border-[3px] border-purple-400 p-4 md:p-5 rounded-3xl rounded-tl-none md:rounded-tl-3xl md:rounded-l-none shadow-[0_0_30px_rgba(255,255,255,0.3)] max-w-sm text-left relative transform transition-transform hover:scale-105">
+                        <div class="absolute -left-[14px] top-6 border-r-[14px] border-r-white border-y-[10px] border-y-transparent hidden md:block drop-shadow-sm"></div>
+                        <div class="absolute -top-[14px] left-10 border-b-[14px] border-b-white border-x-[10px] border-x-transparent block md:hidden drop-shadow-sm"></div>
+                        <h3 class="font-header text-purple-600 text-base md:text-lg mb-1.5 flex items-center gap-2">🐾 Pesanan Pau:</h3>
+                        <p class="text-sm md:text-base text-gray-800 font-bold leading-relaxed">"Jom bermain sambil belajar! Semoga berjaya menjadi pakar penjodoh bilangan."</p>
+                    </div>
+                </div>
+                <div class="glass-panel p-6 rounded-[2rem] w-full max-w-lg z-10 mb-8 transform transition-all hover:-translate-y-1">
+                    <h2 class="text-yellow-300 font-header text-xl md:text-2xl mb-4 drop-shadow-md">🎠 Selamat Datang ke Taman Ria! 🎠</h2>
+                    <div class="space-y-3">
+                        <label class="block text-white/90 text-sm font-bold uppercase tracking-wider">Sila tulis nama anda:</label>
+                        <input type="text" id="playerNameInput" placeholder="Cth: Ahmad atau Siti" maxlength="15" autocomplete="off" class="w-full px-5 py-4 rounded-2xl text-center font-bold text-gray-800 text-xl border-4 border-pink-400/80 bg-white/95 focus:outline-none focus:border-yellow-400 focus:ring-4 focus:ring-yellow-400/50 transition-all shadow-[0_0_20px_rgba(255,105,180,0.5)] placeholder-gray-400">
+                    </div>
+                </div>
+                <button id="goToWelcomeBtn" class="rainbow-btn w-full max-w-md py-4 text-white font-header text-2xl md:text-3xl rounded-full transform transition-all active:scale-95 z-10 tracking-widest uppercase">🌟 Seterusnya ➔</button>
+            </div>
+
+            <!-- ================= SKRIN UTAMA 2 ================= -->
+            <div id="welcomeScreen" class="hidden absolute inset-0 z-20 flex flex-col items-center justify-center bg-gradient-to-b from-[#1e0b36] via-[#3b0764] to-[#ea580c] overflow-hidden p-4 md:p-6">
+                <div class="absolute inset-0 pointer-events-none opacity-30 select-none overflow-hidden z-0">
+                    <span class="absolute top-[5%] left-[5%] text-8xl md:text-9xl drop-shadow-xl">🎡</span>
+                    <span class="absolute top-[10%] right-[5%] text-8xl md:text-[10rem] drop-shadow-xl">🎡</span>
+                    <span class="absolute top-[25%] left-1/4 text-9xl md:text-[12rem] drop-shadow-2xl">🎢</span>
+                    <span class="absolute bottom-[10%] left-[15%] text-8xl md:text-9xl drop-shadow-xl">🎠</span>
+                    <span class="absolute top-[30%] right-[20%] text-7xl md:text-8xl drop-shadow-md">🎈</span>
+                    <span class="absolute bottom-[15%] right-[10%] text-9xl md:text-[11rem] drop-shadow-2xl">🏰</span>
+                </div>
+                <div id="sparkleContainer2" class="absolute inset-0 pointer-events-none overflow-hidden z-10"></div>
+                <div class="magic-sunset-panel w-full max-w-4xl rounded-[2.5rem] p-6 md:p-10 shadow-[0_25px_60px_rgba(0,0,0,0.6)] relative z-20 flex flex-col items-center pop-in">
+                    <h1 class="welcome-title text-3xl md:text-4xl lg:text-5xl font-header text-center mb-6 uppercase tracking-wider leading-tight w-full px-2">🎈🎡 SELAMAT DATANG <span id="welcomeNameDisplay" class="text-white bg-black/45 px-4 py-1 rounded-xl border border-white/20 whitespace-nowrap inline-block mt-2 md:mt-0"></span> <br class="block md:hidden"> KE TAMAN RIA 🎡🎈</h1>
+                    <div class="bg-gradient-to-r from-blue-700 to-blue-500 text-white rounded-2xl p-4 shadow-[0_8px_20px_rgba(59,130,246,0.5)] text-center text-sm md:text-base font-bold w-full max-w-3xl mb-8 border-2 border-blue-400">Awas! Sekiranya Pau terjatuh dari awan, permainan akan terus tamat! Hati-hati semasa melompat! 🇲🇾</div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 w-full mb-8 text-white">
+                        <div class="bg-black/35 rounded-[2rem] p-6 border-2 border-white/20 shadow-inner flex flex-col gap-4">
+                            <h3 class="font-header text-yellow-300 text-lg md:text-xl uppercase mb-1 border-b-2 border-yellow-400/40 pb-3 flex items-center gap-2">🎮 Cara Kawalan</h3>
+                            <div class="space-y-3 font-bold text-sm md:text-base">
+                                <p class="flex items-start gap-3"><span class="text-xl">⬅️</span> <span><span class="text-white">Kiri / Kanan:</span><br><span class="text-gray-300 font-medium">Panah ← →</span></span></p>
+                                <p class="flex items-start gap-3"><span class="text-xl">⬆️</span> <span><span class="text-white">Lompat:</span><br><span class="text-gray-300 font-medium">Panah ↑ / Spacebar</span></span></p>
+                                <p class="flex items-start gap-3"><span class="text-xl">✨</span> <span><span class="text-white">Lompat Berganda:</span><br><span class="text-gray-300 font-medium">Tekan Lompat 2 kali!</span></span></p>
+                            </div>
+                        </div>
+                        <div class="bg-black/35 rounded-[2rem] p-6 border-2 border-white/20 shadow-inner flex flex-col gap-4">
+                            <h3 class="font-header text-yellow-300 text-lg md:text-xl uppercase mb-1 border-b-2 border-yellow-400/40 pb-3 flex items-center gap-2">🔊 Audio (TTS)</h3>
+                            <div class="font-bold text-sm md:text-base flex items-start gap-3">
+                                <span class="text-2xl mt-1">🎙️</span>
+                                <p class="leading-relaxed text-gray-300">Tekan <span class="bg-amber-500/25 text-yellow-200 px-2 py-1 rounded-md mx-1 border border-yellow-400/50 shadow-sm">ikon suara 🔊</span> di sebelah soalan dan pilihan jawapan untuk mendengar sebutan Bahasa Melayu asli!</p>
+                            </div>
+                        </div>
+                    </div>
+                    <button id="startAdventureBtn" class="welcome-btn text-white font-header text-xl md:text-3xl py-4 px-10 md:px-16 rounded-full transform transition-all active:scale-95 uppercase tracking-widest w-full md:w-auto">🌟 Mulakan Pengembaraan 🚀</button>
+                </div>
+            </div>
+
+            <!-- ================= POP-UP SOALAN ================= -->
+            <div id="questionModal" class="hidden absolute inset-0 bg-black/70 backdrop-blur-md z-30 flex items-center justify-center p-4">
+                <div class="pop-in w-full max-w-2xl bg-white rounded-[2rem] overflow-hidden shadow-[0_20px_50px_rgba(0,0,0,0.5)] border-4 border-amber-400 flex flex-col md:flex-row">
+                    <div class="bg-gradient-to-br from-amber-400 via-yellow-500 to-orange-500 p-8 flex flex-col items-center justify-center text-white md:w-2/5 border-b-4 md:border-b-0 md:border-r-4 border-amber-300">
+                        <span class="text-6xl animate-bounce drop-shadow-lg mb-2">🪙</span>
+                        <h2 id="modalQuestionTitle" class="font-header text-2xl mt-3 text-center tracking-wider uppercase drop-shadow-md">SOALAN 1 / 10</h2>
+                        <p class="text-xs text-amber-50 mt-2 font-bold text-center bg-black/20 py-1.5 px-3 rounded-full">Dengar audio untuk bantuan!</p>
+                    </div>
+                    <div class="p-6 md:p-8 flex-1 flex flex-col justify-center bg-amber-50/50">
+                        <div class="flex items-start gap-3 bg-white p-5 rounded-2xl border-2 border-amber-100 shadow-md mb-6">
+                            <p id="questionText" class="text-gray-800 text-sm md:text-base font-bold flex-1 leading-relaxed">Pak cik memelihara tiga ______ kucing di rumahnya.</p>
+                            <button id="btnSpeakQuestion" class="p-3 bg-amber-100 hover:bg-amber-200 rounded-xl text-amber-700 text-xl transition-colors flex items-center justify-center w-12 h-12 shrink-0 border border-amber-200 shadow-sm" title="Dengar Soalan">🔊</button>
+                        </div>
+                        <div id="optionsContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ================= POP-UP MAKLUM BALAS ================= -->
+            <div id="feedbackModal" class="hidden absolute inset-0 bg-black/70 backdrop-blur-md z-40 flex items-center justify-center p-4">
+                <div id="feedbackCard" class="pop-in w-full max-w-md rounded-[2.5rem] p-8 text-center shadow-[0_20px_50px_rgba(0,0,0,0.5)] border-4 flex flex-col items-center gap-4">
+                    <span id="feedbackIcon" class="text-6xl animate-bounce drop-shadow-lg">✅</span>
+                    <h2 id="feedbackResultTitle" class="font-header text-3xl text-white uppercase drop-shadow-md">BETUL!</h2>
+                    <div id="feedbackDetailText" class="text-white text-base font-bold bg-black/25 p-5 rounded-2xl w-full leading-relaxed border border-white/10">Jawapan anda tepat sekali!</div>
+                    <button id="closeFeedbackBtn" class="w-full py-4 mt-2 bg-white hover:bg-gray-50 text-gray-900 font-header text-lg rounded-2xl shadow-lg border-b-4 border-gray-300 active:translate-y-1 active:border-b-0 transition-all uppercase tracking-wide">Teruskan Kembara 🏃‍♂️</button>
+                </div>
+            </div>
+
+            <!-- ================= SKRIN TAMAT ================= -->
+            <div id="gameOverScreen" class="hidden absolute inset-0 bg-red-950/90 backdrop-blur-lg z-30 flex flex-col items-center justify-center p-6 text-center text-white">
+                <span class="text-7xl animate-pulse drop-shadow-[0_0_30px_rgba(239,68,68,0.8)]">💀</span>
+                <h1 class="text-5xl font-header text-red-500 mt-4 drop-shadow-[0_4px_10px_rgba(0,0,0,0.8)] uppercase">PERMAINAN TAMAT</h1>
+                <p id="gameOverReason" class="text-red-200 max-w-md mt-3 text-base font-bold bg-black/30 py-2 px-6 rounded-full border border-red-500/30">Pau telah terjatuh dari awan! Permainan tamat.</p>
+                <div class="glass-panel p-5 rounded-3xl w-full max-w-md my-6 flex justify-around text-base">
+                    <div class="text-center flex-1"><span class="block text-xs text-gray-300 uppercase tracking-widest mb-1">⭐ Skor Terakhir</span><span id="goScoreText" class="font-header text-3xl text-yellow-400">0</span></div>
+                    <div class="border-r border-white/20"></div>
+                    <div class="text-center flex-1"><span class="block text-xs text-gray-300 uppercase tracking-widest mb-1">🪙 Jawapan Betul</span><span id="goCoinText" class="font-header text-3xl text-amber-400">0/10</span></div>
+                </div>
+                <button id="restartBtnGameOver" class="rainbow-btn w-full max-w-sm py-4 text-white font-header text-xl rounded-full transform transition-all active:scale-95 uppercase tracking-widest">Main Semula 🔄</button>
+            </div>
+
+            <!-- ================= SKRIN KEMENANGAN ================= -->
+            <div id="victoryScreen" class="hidden absolute inset-0 bg-gradient-to-b from-[#1e3a8a] via-[#4c1d95] to-[#1e1b4b] backdrop-blur-md z-30 flex flex-col items-center justify-between p-6 text-center text-white overflow-y-auto">
+                <div class="absolute inset-0 pointer-events-none overflow-hidden" id="victorySparkles"></div>
+                <div class="mt-6 flex flex-col items-center z-10">
+                    <span class="text-7xl animate-bounce drop-shadow-[0_0_30px_rgba(250,204,21,0.6)]">🏆</span>
+                    <h1 class="text-4xl md:text-5xl font-header text-yellow-300 drop-shadow-[0_4px_10px_rgba(0,0,0,0.8)] mt-4 uppercase">TAHNIAH, <span id="victoryNameDisplayFinal" class="text-white">PENGEMBARA</span>!</h1>
+                    <p class="text-sm md:text-base font-bold text-blue-200 max-w-lg mt-3 bg-white/10 py-2 px-6 rounded-full border border-white/20">Anda berjaya menakluki puncak awan di Taman Tema Penjodoh Bilangan! 🎉</p>
+                </div>
+                <div class="glass-panel p-6 rounded-[2.5rem] w-full max-w-2xl my-6 flex flex-col md:flex-row items-center justify-around gap-6 z-10">
+                    <div class="flex flex-col items-center w-full md:w-auto">
+                        <span class="text-xs tracking-widest text-yellow-400 font-bold uppercase mb-2 bg-black/40 py-1 px-4 rounded-full">Penarafan Bintang</span>
+                        <div id="victoryStars" class="text-4xl md:text-5xl text-yellow-300 drop-shadow-[0_0_15px_rgba(250,204,21,0.5)] my-2">⭐⭐⭐⭐⭐</div>
+                        <h3 id="victoryStatusTitle" class="font-header text-lg text-yellow-200 uppercase tracking-wide">Cemerlang!</h3>
+                    </div>
+                    <div class="hidden md:block w-px h-32 bg-white/20"></div>
+                    <div class="block md:hidden h-px w-full bg-white/20"></div>
+                    <div class="flex gap-4 w-full md:w-auto justify-center">
+                        <div class="bg-black/40 p-4 rounded-2xl flex flex-col items-center flex-1 border border-white/10 shadow-inner"><span class="text-gray-300 text-xs uppercase tracking-wider mb-2">⭐ Skor Akhir</span><span id="vicScoreText" class="font-header text-yellow-400 text-3xl">0</span></div>
+                        <div class="bg-black/40 p-4 rounded-2xl flex flex-col items-center flex-1 border border-white/10 shadow-inner"><span class="text-gray-300 text-xs uppercase tracking-wider mb-2">🪙 Syiling Dikutip</span><span id="vicCoinsText" class="font-header text-amber-400 text-3xl">0</span></div>
+                    </div>
+                </div>
+                <button id="restartBtnVictory" class="rainbow-btn w-full max-w-sm py-4 text-white font-header text-xl rounded-full transform transition-all active:scale-95 mb-6 z-10 uppercase tracking-widest">Kembara Semula 🎪</button>
+            </div>
+
+            <!-- ================= KAWALAN SENTUH ================= -->
+            <div id="mobileControls" class="absolute bottom-6 left-0 right-0 z-10 px-8 flex justify-between items-center pointer-events-none hidden">
+                <div class="flex gap-5 pointer-events-auto">
+                    <button id="btnMoveLeft" class="touch-btn w-16 h-16 md:w-20 md:h-20 rounded-full flex items-center justify-center text-white text-3xl font-bold select-none shadow-[0_8px_16px_rgba(0,0,0,0.3)]">◀</button>
+                    <button id="btnMoveRight" class="touch-btn w-16 h-16 md:w-20 md:h-20 rounded-full flex items-center justify-center text-white text-3xl font-bold select-none shadow-[0_8px_16px_rgba(0,0,0,0.3)]">▶</button>
+                </div>
+                <div class="pointer-events-auto">
+                    <button id="btnJump" class="touch-btn w-20 h-20 md:w-24 md:h-24 rounded-full flex flex-col items-center justify-center text-white font-bold select-none bg-amber-500/50 border-amber-300 shadow-[0_8px_20px_rgba(245,158,11,0.4)]">
+                        <span class="text-3xl drop-shadow-md">▲</span><span class="text-[10px] md:text-xs tracking-widest font-header uppercase mt-1">Lompat</span>
+                    </button>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- ========================================================================================= -->
+    <!-- SCRIPT REACT (BUKU NOTA PBil)                                                             -->
+    <!-- ========================================================================================= -->
+    <script type="text/babel">
+        // Mendapatkan state hooks terus dari tetingkap window global React
+        const { useState, useEffect, useRef } = React;
+
+        // --- IKON-IKON SVG INLINE (MENGGANTIKAN LUCIDE-REACT) ---
+        const PlayIcon = ({ size = 24, fill = "none" }) => (
+            <svg viewBox="0 0 24 24" width={size} height={size} fill={fill} stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="inline-block"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+        );
+        const Volume2Icon = ({ size = 24 }) => (
+            <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="inline-block"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>
+        );
+        const VolumeXIcon = ({ size = 24 }) => (
+            <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="inline-block"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line></svg>
+        );
+        const XIcon = ({ size = 24 }) => (
+            <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="inline-block"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        );
+        const StarIcon = ({ size = 24, fill = "none" }) => (
+            <svg viewBox="0 0 24 24" width={size} height={size} fill={fill} stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="inline-block"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+        );
+        const ArrowLeftIcon = ({ size = 24 }) => (
+            <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="inline-block"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+        );
+        const SendIcon = ({ size = 24 }) => (
+            <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="inline-block"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+        );
+        const MicIcon = ({ size = 24 }) => (
+            <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="inline-block"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="22"></line></svg>
+        );
+
+        // --- DATA KANDUNGAN PENJODOH BILANGAN (10 KATEGORI) ---
+        const reactCategoriesData = {
+          buah: {
+            id: 'buah', title: 'Buah', icon: '🎡', theme: 'Ferris Wheel Buah',
+            maksud: 'Digunakan untuk benda yang besar dan padu serta tidak mempunyai bentuk yang tertentu.',
+            examples: [
+              { word: 'Sebuah kereta', emoji: '🚗' }, { word: 'Dua buah basikal', emoji: '🚲' },
+              { word: 'Sebuah buku', emoji: '📖' }, { word: 'Tiga buah meja', emoji: '🪑' },
+              { word: 'Sebuah kerusi', emoji: '💺' }, { word: 'Dua buah kapal terbang', emoji: '✈️' },
+              { word: 'Sebuah komputer', emoji: '💻' }, { word: 'Dua buah rumah', emoji: '🏠' },
+              { word: 'Sebuah hospital', emoji: '🏥' }, { word: 'Sebuah masjid', emoji: '🕌' }
+            ],
+            sentences: [
+              'Ayah membeli *sebuah* kereta baharu.', 'Ali menunggang *dua buah* basikal bersama rakannya.',
+              'Saya membaca *sebuah* buku cerita.', 'Guru menyusun *tiga buah* meja di dalam kelas.',
+              'Aina duduk di atas *sebuah* kerusi.', 'Kami melihat *dua buah* kapal terbang di lapangan terbang.',
+              'Abang menggunakan *sebuah* komputer untuk belajar.', 'Penduduk tinggal di *dua buah* rumah yang baharu dibina.',
+              '*Sebuah* hospital terletak berhampiran sekolah.', 'Penduduk kampung bersolat di *sebuah* masjid.'
+            ]
+          },
+          biji: {
+            id: 'biji', title: 'Biji', icon: '🎈', theme: 'Belon Udara Biji',
+            maksud: 'Digunakan untuk jenis buah, sayur-sayuran, dan benda yang kecil, bulat, atau seakan-akan bulat.',
+            examples: [
+              { word: 'Sebiji kek', emoji: '🎂' }, { word: 'Tiga biji belon', emoji: '🎈' },
+              { word: 'Dua biji batu', emoji: '🪨' }, { word: 'Sebiji telur', emoji: '🥚' },
+              { word: 'Sebiji epal', emoji: '🍎' }, { word: 'Dua biji oren', emoji: '🍊' },
+              { word: 'Empat biji guli', emoji: '🔵' }, { word: 'Sebiji bola', emoji: '⚽' },
+              { word: 'Dua biji gula-gula', emoji: '🍬' }, { word: 'Sebiji timun', emoji: '🥒' }
+            ],
+            sentences: [
+              'Ibu membakar *sebiji* kek yang sedap.', 'Adik meniup *tiga biji* belon untuk majlis hari jadinya.',
+              'Abu membaling *dua biji* batu ke dalam sungai.', 'Ayam itu bertelur *sebiji* telur hari ini.',
+              'Saya makan *sebiji* epal merah.', 'Ayah membeli *dua biji* oren di pasar.',
+              'Abang mempunyai *empat biji* guli kaca.', 'Ali menyepak *sebiji* bola ke arah pintu gol.',
+              'Aisyah menghisap *dua biji* gula-gula manis.', 'Kakak memotong *sebiji* timun untuk dibuat salad.'
+            ]
+          },
+          ekor: {
+            id: 'ekor', title: 'Ekor', icon: '🦁', theme: 'Safari Haiwan Ekor',
+            maksud: 'Digunakan khusus untuk semua jenis haiwan dan binatang.',
+            examples: [
+              { word: 'Seekor kucing', emoji: '🐈' }, { word: 'Dua ekor anjing', emoji: '🐕' },
+              { word: 'Seekor burung', emoji: '🐦' }, { word: 'Tiga ekor ikan', emoji: '🐟' },
+              { word: 'Seekor lembu', emoji: '🐄' }, { word: 'Dua ekor kuda', emoji: '🐎' },
+              { word: 'Seekor monyet', emoji: '🐒' }, { word: 'Dua ekor gajah', emoji: '🐘' },
+              { word: 'Seekor harimau', emoji: '🐅' }, { word: 'Empat ekor arnab', emoji: '🐇' }
+            ],
+            sentences: [
+              'Siti memelihara *seekor* kucing yang comel.', 'Terdapat *dua ekor* anjing menjaga kebun itu.',
+              '*Seekor* burung hinggap di dahan pokok.', 'Ayah menangkap *tiga ekor* ikan di sungai.',
+              'Pak Mat memerah susu *seekor* lembu.', 'Datuk menunggang *dua ekor* kuda secara bergilir.',
+              '*Seekor* monyet bergayut pada pokok pisang.', 'Kami melihat *dua ekor* gajah di zoo.',
+              '*Seekor* harimau belang sedang berehat.', 'Adik memberi lobak kepada *empat ekor* arnab.'
+            ]
+          },
+          bilah: {
+            id: 'bilah', title: 'Bilah', icon: '⚔️', theme: 'Istana Kesatria Bilah',
+            maksud: 'Digunakan untuk benda yang tajam dan runcing.',
+            examples: [
+              { word: 'Sebilah pisau', emoji: '🔪' }, { word: 'Sebilah parang', emoji: '🪓' },
+              { word: 'Dua bilah kapak', emoji: '🪓' }, { word: 'Sebilah gunting', emoji: '✂️' },
+              { word: 'Tiga bilah gergaji', emoji: '🪚' }, { word: 'Sebilah pedang', emoji: '⚔️' },
+              { word: 'Sebilah keris', emoji: '🗡️' }
+            ],
+            sentences: [
+              'Ibu memotong sayur menggunakan *sebilah* pisau.', 'Datuk menebas semak dengan *sebilah* parang.',
+              'Penebang balak menggunakan *dua bilah* kapak tajam.', 'Tukang jahit memotong kain dengan *sebilah* gunting.',
+              'Tukang kayu mempunyai *tiga bilah* gergaji.', 'Pahlawan itu menghunus *sebilah* pedang yang panjang.',
+              'Hang Tuah menyimpan *sebilah* keris pusaka.'
+            ]
+          },
+          helai: {
+            id: 'helai', title: 'Helai', icon: '🚩', theme: 'Taman Bendera Helai',
+            maksud: 'Digunakan untuk benda yang nipis, lebar dan lembut.',
+            examples: [
+              { word: 'Sehelai baju', emoji: '👕' }, { word: 'Dua helai seluar', emoji: '👖' },
+              { word: 'Sehelai kertas', emoji: '📄' }, { word: 'Tiga helai daun', emoji: '🍃' },
+              { word: 'Sehelai tuala', emoji: '🧣' }, { word: 'Sehelai sapu tangan', emoji: '🧻' },
+              { word: 'Sehelai tisu', emoji: '🤧' }, { word: 'Sehelai tudung', emoji: '🧕' },
+              { word: 'Sehelai rambut', emoji: '💇' }, { word: 'Empat helai kain', emoji: '🧶' }
+            ],
+            sentences: [
+              'Abang memakai *sehelai* baju baharu.', 'Ibu membasuh *dua helai* seluar sekolah saya.',
+              'Cikgu memberikan *sehelai* kertas lukisan.', '*Tiga helai* daun kering gugur dari pokok.',
+              'Saya mengelap badan dengan *sehelai* tuala kering.', 'Adik menyimpan *sehelai* sapu tangan di dalam poket.',
+              'Nenek mengelap sisa makanan menggunakan *sehelai* tisu.', 'Kakak memakai *sehelai* tudung berwarna biru.',
+              '*Sehelai* rambut putih kelihatan di kepala datuk.', 'Nenek membeli *empat helai* kain songket.'
+            ]
+          },
+          keping: {
+            id: 'keping', title: 'Keping', icon: '🎫', theme: 'Kaunter Tiket Keping',
+            maksud: 'Digunakan untuk benda yang nipis, leper dan rata.',
+            examples: [
+              { word: 'Sekeping roti', emoji: '🍞' }, { word: 'Dua keping biskut', emoji: '🍪' },
+              { word: 'Sekeping kad', emoji: '🎂' }, { word: 'Tiga keping gambar', emoji: '🖼️' },
+              { word: 'Sekeping papan', emoji: '🪵' }, { word: 'Dua keping tiket', emoji: '🎟️' },
+              { word: 'Sekeping wang', emoji: '💵' }, { word: 'Dua keping roti canai', emoji: '🫓' }
+            ],
+            sentences: [
+              'Saya bersarapan dengan *sekeping* roti bakar.', 'Adik makan *dua keping* biskut coklat.',
+              'Aiman membuat *sekeping* kad hari jadi untuk kawannya.', 'Terdapat *tiga keping* gambar keluarga di dinding.',
+              'Tukang memaku *sekeping* papan pada dinding.', 'Kami membeli *dua keping* tiket taman tema.',
+              'Ayah menyimpan *sekeping* wang kertas di dalam dompet.', 'Kakak memesan *dua keping* roti canai garing di kedai.'
+            ]
+          },
+          batang: {
+            id: 'batang', title: 'Batang', icon: '🗼', theme: 'Menara Cahaya Batang',
+            maksud: 'Digunakan untuk benda yang panjang, keras dan lurus.',
+            examples: [
+              { word: 'Sebatang pensel', emoji: '✏️' }, { word: 'Dua batang pembaris', emoji: '📏' },
+              { word: 'Sebatang pokok', emoji: '🌳' }, { word: 'Sebatang sungai', emoji: '🏞️' },
+              { word: 'Sebatang jalan', emoji: '🛣️' }, { word: 'Tiga batang gigi', emoji: '🦷' },
+              { word: 'Sebatang penyapu', emoji: '🧹' }, { word: 'Dua batang pen', emoji: '🖊️' },
+              { word: 'Sebatang jambatan', emoji: '🌉' }, { word: 'Sebatang tiang', emoji: '💈' }
+            ],
+            sentences: [
+              'Ali menulis menggunakan *sebatang* pensel.', 'Cikgu mengukur menggunakan *dua batang* pembaris.',
+              'Terdapat *sebatang* pokok besar di hadapan rumah.', 'Air mengalir deras di *sebatang* sungai itu.',
+              'Ayah memandu kereta di *sebatang* jalan raya.', 'Adik menangis kerana *tiga batang* gigi susunya tercabut.',
+              'Ibu menyapu sampah dengan *sebatang* penyapu.', 'Abang melukis poster menggunakan *dua batang* pen.',
+              'Kereta itu menyeberangi *sebatang* jambatan yang panjang.', '*Sebatang* tiang lampu tumbang akibat ribut.'
+            ]
+          },
+          pasang: {
+            id: 'pasang', title: 'Pasang', icon: '👟', theme: 'Stesen Pasangan',
+            maksud: 'Digunakan untuk manusia, haiwan atau benda yang sentiasa wujud berdua-duaan atau berpasangan.',
+            examples: [
+              { word: 'Sepasang kasut', emoji: '👟' }, { word: 'Sepasang stoking', emoji: '🧦' },
+              { word: 'Sepasang cermin mata', emoji: '👓' }, { word: 'Sepasang anting-anting', emoji: '💎' },
+              { word: 'Sepasang sarung tangan', emoji: '🧤' }, { word: 'Sepasang baju kurung', emoji: '👗' },
+              { word: 'Sepasang suami isteri', emoji: '👫' }
+            ],
+            sentences: [
+              'Abang membeli *sepasang* kasut sukan baharu.', 'Saya memakai *sepasang* stoking putih ke sekolah.',
+              'Nenek membaca buku menggunakan *sepasang* cermin mata.', 'Kakak memakai *sepasang* anting-anting mutiara.',
+              'Doktor memakai *sepasang* sarung tangan getah.', 'Ibu menjahit *sepasang* baju kurung merah.',
+              '*Sepasang* suami isteri itu sedang bersiar-siar.'
+            ]
+          },
+          sekawan: {
+            id: 'sekawan', title: 'Sekawan', icon: '🐑', theme: 'Padang Sekawan',
+            maksud: 'Digunakan untuk haiwan yang hidup atau bergerak dalam kumpulan yang besar.',
+            examples: [
+              { word: 'Sekawan burung', emoji: '🦤' }, { word: 'Sekawan lembu', emoji: '🐄' },
+              { word: 'Sekawan gajah', emoji: '🐘' }, { word: 'Sekawan kambing', emoji: '🐐' },
+              { word: 'Sekawan lebah', emoji: '🐝' }, { word: 'Sekawan itik', emoji: '🦆' },
+              { word: 'Sekawan kuda', emoji: '🐎' }, { word: 'Sekawan rusa', emoji: '🦌' },
+              { word: 'Sekawan ikan', emoji: '🐠' }, { word: 'Sekawan semut', emoji: '🐜' }
+            ],
+            sentences: [
+              '*Sekawan* burung sedang terbang di udara.', 'Penggembala menjaga *sekawan* lembu di padang.',
+              '*Sekawan* gajah sedang minum air di tasik.', 'Datuk membela *sekawan* kambing di kampung.',
+              'Berhati-hati dengan *sekawan* lebah di dahan itu.', '*Sekawan* itik berenang gembira di dalam kolam.',
+              'Terdapat *sekawan* kuda berlari di padang rumput.', 'Pemerhati nampak *sekawan* rusa di pinggir hutan.',
+              'Penyelam berenang bersama *sekawan* ikan kecil.', '*Sekawan* semut menghurung gula yang tumpah.'
+            ]
+          },
+          kuntum: {
+            id: 'kuntum', title: 'Kuntum', icon: '🌹', theme: 'Taman Kuntum',
+            maksud: 'Digunakan khusus untuk semua jenis bunga (biasanya satu demi satu).',
+            examples: [
+              { word: 'Sekuntum mawar', emoji: '🌹' }, { word: 'Dua kuntum teratai', emoji: '🪷' },
+              { word: 'Sekuntum melur', emoji: '🌼' }, { word: 'Tiga kuntum cempaka', emoji: '🌸' },
+              { word: 'Sekuntum bunga raya', emoji: '🌺' }, { word: 'Sekuntum orkid', emoji: '💮' },
+              { word: 'Dua kuntum bunga matahari', emoji: '🌻' }, { word: 'Sekuntum tulip', emoji: '🌷' },
+              { word: 'Empat kuntum kemboja', emoji: '🏵️' }
+            ],
+            sentences: [
+              'Pemuda itu memberikan *sekuntum* bunga mawar kepada ibunya.', 'Terdapat *dua kuntum* bunga teratai kembang di tasik.',
+              '*Sekuntum* bunga melur berbau sangat harum.', 'Kakak memetik *tiga kuntum* bunga cempaka putih.',
+              '*Sekuntum* bunga raya berwarna merah diletakkan di meja.', 'Nenek menjaga *sekuntum* bunga orkid yang jarang dijumpai.',
+              '*Dua kuntum* bunga matahari menghadap cahaya mentari.', 'Pelancong bergambar dengan *sekuntum* bunga tulip yang cantik.',
+              '*Empat kuntum* bunga kemboja kuning menghiasi halaman rumah.'
+            ]
+          }
+        };
+
+        // --- PENJANA AUDIO SINTESIS TERBINA (WEB AUDIO API) ---
+        const reactPlaySynthSound = (frequency = 600, type = 'sine', duration = 0.1) => {
+          try {
+            const AudioContext = window.AudioContext || window.webkitAudioContext;
+            if (!AudioContext) return;
+            const ctx = new AudioContext();
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            
+            osc.type = type;
+            osc.frequency.setValueAtTime(frequency, ctx.currentTime);
+            
+            gain.gain.setValueAtTime(0.12, ctx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.00001, ctx.currentTime + duration);
+            
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            
+            osc.start();
+            osc.stop(ctx.currentTime + duration);
+          } catch (e) {}
+        };
+
+        const reactPlayTap = () => { reactPlaySynthSound(880, 'sine', 0.08); };
+        const reactPlayWhoosh = () => {
+          try {
+            const AudioContext = window.AudioContext || window.webkitAudioContext;
+            if (!AudioContext) return;
+            const ctx = new AudioContext();
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.frequency.setValueAtTime(250, ctx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(1000, ctx.currentTime + 0.25);
+            gain.gain.setValueAtTime(0.08, ctx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.25);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start();
+            osc.stop(ctx.currentTime + 0.25);
+          } catch (e) {}
+        };
+
+        const reactPlaySuccessChime = () => {
+          try {
+            const AudioContext = window.AudioContext || window.webkitAudioContext;
+            if (!AudioContext) return;
+            const ctx = new AudioContext();
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.frequency.setValueAtTime(523.25, ctx.currentTime); 
+            osc.frequency.setValueAtTime(659.25, ctx.currentTime + 0.1); 
+            osc.frequency.setValueAtTime(783.99, ctx.currentTime + 0.2); 
+            gain.gain.setValueAtTime(0.12, ctx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.35);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start();
+            osc.stop(ctx.currentTime + 0.35);
+          } catch (e) {}
+        };
+
+        // --- SEBUTAN SUARA BAHASA MELAYU (TEXT-TO-SPEECH) ---
+        const reactSpeakText = (text) => {
+          if ('speechSynthesis' in window) {
+            window.speechSynthesis.cancel(); 
+            const cleanText = text.replace(/\*/g, '');
+            const utterance = new SpeechSynthesisUtterance(cleanText);
+            utterance.lang = 'ms-MY'; 
+            utterance.pitch = 1.1; 
+            utterance.rate = 0.95;  
+            window.speechSynthesis.speak(utterance);
+          }
+        };
+
+        // --- LOGIK AI GEMINI ---
+        const generateGeminiResponse = async (userText) => {
+          const apiKey = ""; 
+          const url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=" + apiKey;
+          
+          const systemPrompt = "Anda ialah Beruang PBil, maskot beruang yang comel, mesra, dan bijak untuk aplikasi pendidikan NOTA PBIL.\nTugas utama anda adalah membantu murid sekolah rendah di Malaysia belajar Bahasa Melayu.\nAnda BOLEH menjawab APA SAHAJA soalan berkaitan Bahasa Melayu.\nPeraturan Penting:\n1. Jawab secara ringkas, tepat, dan mudah difahami oleh murid berumur 7-9 tahun.\n2. Jawab terus soalan yang ditanya.\n3. Selalu gunakan emoji yang comel.\n4. Anda sangat suka madu 🍯.\n5. Jawab HANYA dalam Bahasa Melayu.";
+
+          const payload = {
+            contents: [{ parts: [{ text: userText }] }],
+            systemInstruction: { parts: [{ text: systemPrompt }] }
+          };
+
+          const delays = [1000, 2000, 4000, 8000, 16000];
+          
+          for (let i = 0; i <= delays.length; i++) {
+            try {
+              const response = await fetch(url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+              });
+              
+              if (!response.ok) throw new Error("HTTP error! status: " + response.status);
+              
+              const data = await response.json();
+              let botText = "Beruang PBil kurang pasti tentang itu, tapi mari kita teruskan belajar! 🍯";
+              if (data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0]) {
+                  botText = data.candidates[0].content.parts[0].text;
+              }
+              return botText;
+            } catch (error) {
+              if (i === delays.length) {
+                return "Maaf, sistem Beruang PBil sedang berehat sebentar makan madu. Sila cuba tanya lagi nanti ya! 🐻🍯";
+              }
+              await new Promise(res => setTimeout(res, delays[i]));
+            }
+          }
+        };
+
+        // --- KOMPONEN UTAMA ---
+        function App() {
+          const [view, setView] = useState('home');
+          const [activeCategory, setActiveCategory] = useState(null);
+          const [stamps, setStamps] = useState([]);
+          const [musicOn, setMusicOn] = useState(true);
+          
+          const [chatOpen, setChatOpen] = useState(false);
+          const [chatMessages, setChatMessages] = useState([
+            { text: "Hai! Saya Beruang PBil. Tanya saya apa-apa sahaja soalan Bahasa Melayu. Saya akan terus jawab! 🐻🍯", sender: 'bot' }
+          ]);
+          const [chatInput, setChatInput] = useState('');
+          const [isListening, setIsListening] = useState(false);
+          const [isBotTyping, setIsBotTyping] = useState(false);
+          
+          const chatEndRef = useRef(null);
+
+          useEffect(() => {
+            if (chatEndRef.current) {
+              chatEndRef.current.scrollIntoView({ behavior: 'smooth' });
+            }
+          }, [chatMessages, chatOpen, isBotTyping]);
+
+          useEffect(() => {
+            if (view === 'home') {
+              const timer = setTimeout(() => {
+                reactSpeakText("Selamat datang ke NOTA P BIL! Mari meneroka dunia penjodoh bilangan yang penuh keseronokan.");
+              }, 1500);
+              return () => clearTimeout(timer);
+            }
+            if (view === 'completion') {
+               setTimeout(() => {
+                 reactSpeakText("Tahniah! Kamu telah berjaya meneroka seluruh NOTA P BIL dan menjadi Pakar Penjodoh Bilangan!");
+               }, 800);
+            }
+          }, [view]);
+
+          const handleStart = () => {
+            reactPlayWhoosh();
+            setView('map');
+          };
+
+          const handleOpenNote = (categoryId) => {
+            reactPlayTap();
+            setActiveCategory(categoryId);
+            setView('note');
+          };
+
+          const handleCompleteNote = () => {
+            reactPlaySuccessChime();
+            if (!stamps.includes(activeCategory)) {
+              const newStamps = [...stamps, activeCategory];
+              setStamps(newStamps);
+              
+              if (newStamps.length === Object.keys(reactCategoriesData).length) {
+                setView('completion');
+              } else {
+                setView('map');
+              }
+            } else {
+              setView('map');
+            }
+          };
+
+          const toggleSound = () => {
+            reactPlayTap();
+            setMusicOn(!musicOn);
+          };
+
+          const renderHighlightedSentence = (sentenceText) => {
+            const parts = sentenceText.split(/(\*[^*]+\*)/g);
+            return parts.map((part, i) => {
+              if (part.startsWith('*') && part.endsWith('*')) {
+                const cleanWord = part.slice(1, -1);
+                return (
+                  <strong key={i} className="text-pink-600 bg-pink-100 font-black px-2 py-0.5 rounded-lg border border-pink-200 inline-block shadow-sm">
+                    {cleanWord}
+                  </strong>
+                );
+              }
+              return <span key={i}>{part}</span>;
+            });
+          };
+
+          const handleChatSubmit = async (e) => {
+            e.preventDefault();
+            if (!chatInput.trim()) return;
+
+            reactPlayTap();
+            const userMsg = chatInput.trim();
+            setChatMessages(prev => [...prev, { text: userMsg, sender: 'user' }]);
+            setChatInput('');
+            setIsBotTyping(true);
+
+            const botResponse = await generateGeminiResponse(userMsg);
+            
+            setIsBotTyping(false);
+            setChatMessages(prev => [...prev, { text: botResponse, sender: 'bot' }]);
+            reactSpeakText(botResponse);
+          };
+
+          const handleVoiceInput = () => {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SpeechRecognition) {
+              setChatMessages(prev => [...prev, { text: "Maaf, pelayar web ini tidak menyokong fungsi pengecaman suara. Sila gunakan Google Chrome.", sender: 'bot' }]);
+              return;
+            }
+            if (isListening) return;
+
+            const recognition = new SpeechRecognition();
+            recognition.lang = 'ms-MY'; 
+            recognition.interimResults = false;
+
+            recognition.onstart = () => {
+              setIsListening(true);
+              reactPlayTap();
+            };
+
+            recognition.onresult = (event) => {
+              const transcript = event.results[0][0].transcript;
+              setChatInput(prev => prev ? prev + " " + transcript : transcript);
+              setIsListening(false);
+              reactPlayTap();
+            };
+
+            recognition.onerror = (e) => {
+              console.error("Ralat Mic:", e);
+              setIsListening(false);
+            };
+            recognition.onend = () => setIsListening(false);
+            recognition.start();
+          };
+
+          const ReactThemeParkBackground = () => (
+            <div className="absolute inset-0 overflow-hidden pointer-events-none z-0">
+              <div className="absolute inset-0 bg-gradient-to-b from-sky-300 via-purple-200 to-pink-200 opacity-80"></div>
+              <div className="absolute top-10 left-10 text-8xl animate-pulse-glow opacity-80">☀️</div>
+              <div className="absolute top-20 text-6xl opacity-70" style={{ animation: 'move-clouds 30s linear infinite' }}>☁️</div>
+              <div className="absolute top-40 text-8xl opacity-60" style={{ animation: 'move-clouds 45s linear infinite' }}>☁️</div>
+              <div className="absolute top-10 text-5xl opacity-80" style={{ animation: 'move-clouds 20s linear infinite delay-10s' }}>☁️</div>
+              <div className="absolute bottom-10 left-10 text-9xl opacity-40">🏰</div>
+              <div className="absolute bottom-5 right-10 text-9xl animate-spin-slow-react opacity-40">🎡</div>
+              <div className="absolute text-5xl opacity-50" style={{ animation: 'coaster-move 10s ease-in-out infinite' }}>🎢</div>
+              <div className="absolute top-1/4 left-1/4 text-6xl animate-float-react text-pink-500 opacity-60">🎈</div>
+              <div className="absolute top-1/3 right-1/4 text-5xl animate-float-slow-react text-yellow-500 opacity-60">🎈</div>
+              <div className="absolute top-20 right-10 text-7xl animate-float-react text-purple-500 opacity-50">🎈</div>
+              <div className="absolute top-32 left-1/3 text-2xl opacity-60" style={{ animation: 'move-clouds 25s linear infinite reverse' }}>🕊️</div>
+              <div className="absolute bottom-0 w-full h-32 bg-gradient-to-t from-green-300 to-transparent opacity-60"></div>
+            </div>
+          );
+
+          const ReactConfetti = () => {
+            const pieces = Array.from({ length: 50 });
+            return (
+              <div className="absolute inset-0 overflow-hidden pointer-events-none z-50">
+                {pieces.map((_, i) => (
+                  <div 
+                    key={i} 
+                    className="absolute text-2xl"
+                    style={{
+                      left: Math.random() * 100 + "%",
+                      top: "-10%",
+                      animation: "confetti-fall " + (Math.random() * 3 + 2) + "s linear infinite",
+                      animationDelay: Math.random() * 5 + "s"
+                    }}
+                  >
+                    {['🎊', '✨', '⭐', '🎈', '🎉'][Math.floor(Math.random() * 5)]}
+                  </div>
+                ))}
+              </div>
+            );
+          };
+
+          return (
+            <div className="nota-app-container relative w-full h-full overflow-hidden flex flex-col font-sans bg-pink-100">
+              
+              <button 
+                onClick={toggleSound}
+                className="absolute top-4 right-4 z-50 p-3 bg-white/50 backdrop-blur-md rounded-full shadow-lg text-purple-700 hover:bg-white/80 transition-all"
+              >
+                {musicOn ? <Volume2Icon size={24} /> : <VolumeXIcon size={24} />}
+              </button>
+
+              {/* 1. HOME VIEW */}
+              {view === 'home' && (
+                <div className="relative z-10 flex-1 flex flex-col items-center justify-center text-center p-4">
+                  <ReactThemeParkBackground />
+                  <div className="relative z-20 flex flex-col items-center">
+                    <h1 className="text-6xl md:text-8xl font-black text-white text-shadow-title font-fredoka mb-4 tracking-wider animate-bounce-bear">
+                      NOTA PBIL
+                    </h1>
+                    <div className="bg-white/70 backdrop-blur-sm px-6 py-3 rounded-full border-4 border-pink-300 shadow-xl mb-8 max-w-xl">
+                      <h2 className="text-xl md:text-2xl font-black text-purple-800 uppercase tracking-widest leading-relaxed">
+                        SELAMAT DATANG KE NOTA PBIL <br />
+                        <span className="text-pink-600">(NOTA PENJODOH BILANGAN)</span>
+                      </h2>
+                    </div>
+                    <div className="relative mb-12">
+                      <div className="absolute inset-0 bg-yellow-300 rounded-full filter blur-3xl opacity-50 animate-pulse-glow"></div>
+                      <button 
+                        onClick={() => { reactPlayTap(); reactSpeakText("Selamat datang ke NOTA P BIL!"); }}
+                        className="text-9xl animate-bounce-bear relative z-10 filter drop-shadow-2xl active:scale-95 transition-transform"
+                      >
+                        🐻✨
+                      </button>
+                      <div className="absolute -right-20 -top-10 bg-white p-4 rounded-3xl rounded-bl-none shadow-2xl border-4 border-purple-200 animate-float-react">
+                        <p className="font-bold text-lg text-purple-700">Hai, kawan-kawan!</p>
+                      </div>
+                    </div>
+                    <button 
+                      onClick={handleStart}
+                      className="group relative px-12 py-6 bg-gradient-to-r from-pink-500 via-purple-500 to-indigo-500 text-white font-bold text-3xl rounded-full shadow-[0_10px_0_#9333ea] hover:shadow-[0_5px_0_#9333ea] hover:translate-y-1 transition-all active:shadow-none active:translate-y-3 font-fredoka flex items-center gap-4 border-4 border-white"
+                    >
+                      🚀 MULAKAN PENEROKAAN ✨
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {/* 2. MAP VIEW */}
+              {view === 'map' && (
+                <div className="relative z-10 flex-1 flex flex-col h-full bg-gradient-to-br from-purple-100 to-sky-100 p-4 md:p-8 overflow-y-auto">
+                  <ReactThemeParkBackground />
+                  <div className="relative z-20 flex justify-between items-center mb-6 bg-white/80 backdrop-blur-md p-4 rounded-2xl shadow-lg border-2 border-purple-200">
+                    <h2 className="text-3xl md:text-4xl font-black text-purple-800 font-fredoka flex items-center gap-3">
+                      <span>🗺️</span> Peta Nota PBil
+                    </h2>
+                    <div className="flex items-center gap-3 bg-yellow-100 px-6 py-3 rounded-full border-4 border-yellow-400 shadow-inner">
+                      <div className="text-3xl">🎫</div>
+                      <div className="flex flex-col">
+                        <span className="text-xs font-bold text-yellow-800 uppercase text-left">Pasport Anda</span>
+                        <span className="text-xl font-black text-yellow-600">
+                          {stamps.length} / 10 Cop
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="relative z-20 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 md:gap-6 pb-24">
+                    {Object.values(reactCategoriesData).map((cat) => {
+                      const isCompleted = stamps.includes(cat.id);
+                      return (
+                        <button
+                          key={cat.id}
+                          onClick={() => handleOpenNote(cat.id)}
+                          className={`relative flex flex-col items-center p-6 rounded-3xl border-4 shadow-xl transition-all hover:scale-105 active:scale-95 group overflow-hidden
+                            ${isCompleted 
+                              ? 'bg-gradient-to-b from-green-100 to-green-200 border-green-400' 
+                              : 'bg-gradient-to-b from-white to-pink-50 border-pink-300'
+                            }`}
+                        >
+                          {isCompleted && (
+                            <div className="absolute inset-0 flex items-center justify-center bg-white/30 z-10">
+                              <div className="text-7xl opacity-80 transform -rotate-12 animate-pulse">✅</div>
+                            </div>
+                          )}
+                          <div className="text-6xl mb-4 filter drop-shadow-md group-hover:animate-float-react">
+                            {cat.icon}
+                          </div>
+                          <h3 className="text-2xl font-bold text-gray-800 font-fredoka mb-1 z-20 relative bg-white/50 px-3 py-1 rounded-full">
+                            {cat.title}
+                          </h3>
+                          <p className="text-sm font-semibold text-gray-500 text-center z-20 relative text-nowrap">
+                            {cat.theme}
+                          </p>
+                          <div className="absolute -bottom-4 -right-4 w-16 h-16 bg-gradient-to-br from-pink-300 to-purple-300 rounded-full opacity-50"></div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              {/* 3. NOTE VIEW */}
+              {view === 'note' && activeCategory && (
+                <div className="relative z-10 flex-1 flex flex-col h-full bg-white overflow-hidden">
+                  <div className="absolute inset-0 bg-gradient-to-b from-sky-200 to-indigo-100 opacity-60"></div>
+                  <div className="absolute top-0 right-0 text-9xl opacity-20 animate-spin-slow-react">{reactCategoriesData[activeCategory].icon}</div>
+                  
+                  <div className="relative z-20 bg-white/90 backdrop-blur-md shadow-md p-4 flex justify-between items-center border-b-4 border-purple-300">
+                    <button 
+                      onClick={() => { reactPlayTap(); setView('map'); }}
+                      className="flex items-center gap-2 text-purple-700 font-bold bg-purple-100 px-4 py-2 rounded-full hover:bg-purple-200 transition-all"
+                    >
+                      <ArrowLeftIcon size={20} /> Kembali ke Peta
+                    </button>
+                    <h2 className="text-2xl md:text-3xl font-black text-purple-800 font-fredoka flex items-center gap-3">
+                      {reactCategoriesData[activeCategory].icon} Tarikan: {reactCategoriesData[activeCategory].theme}
+                    </h2>
+                    <div className="text-xl md:text-3xl font-bold">🎫 {stamps.length}/10</div>
+                  </div>
+
+                  <div className="relative z-20 flex-1 overflow-y-auto p-4 md:p-8">
+                    <div className="max-w-5xl mx-auto space-y-8 pb-24">
+                      
+                      <div className="bg-gradient-to-r from-purple-100 to-pink-100 p-6 rounded-3xl border-4 border-purple-200 shadow-lg flex items-start gap-6">
+                        <button 
+                          onClick={() => { reactPlayTap(); reactSpeakText(`Hai, maksudnya ialah ${reactCategoriesData[activeCategory].maksud}`); }}
+                          className="text-6xl animate-bounce-bear hover:scale-105 active:scale-95 transition-transform"
+                        >
+                          🐻
+                        </button>
+                        <div className="flex-1">
+                          <h3 className="text-2xl font-bold text-purple-800 mb-2 font-fredoka">Maksud {reactCategoriesData[activeCategory].title}</h3>
+                          <p className="text-xl text-gray-700 font-medium leading-relaxed">
+                            {reactCategoriesData[activeCategory].maksud}
+                          </p>
+                        </div>
+                        <button 
+                          onClick={() => { reactPlayTap(); reactSpeakText(reactCategoriesData[activeCategory].maksud); }}
+                          className="bg-purple-500 text-white p-4 rounded-full shadow-lg hover:bg-purple-600 transition shrink-0"
+                        >
+                          <PlayIcon size={28} fill="currentColor" />
+                        </button>
+                      </div>
+
+                      <div className="bg-white/80 backdrop-blur-sm p-6 rounded-3xl shadow-lg border-2 border-sky-200">
+                        <h3 className="text-2xl font-bold text-sky-800 mb-6 font-fredoka text-center">
+                          {reactCategoriesData[activeCategory].examples.length} Contoh Objek Bergambar
+                        </h3>
+                        <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-4 gap-4">
+                          {reactCategoriesData[activeCategory].examples.map((item, idx) => (
+                            <div key={idx} className="bg-sky-50 p-4 rounded-2xl flex flex-col items-center justify-between border-2 border-sky-100 hover:border-sky-300 hover:shadow-md transition group">
+                              <div className="text-6xl mb-3 group-hover:scale-110 transition">{item.emoji}</div>
+                              <p className="text-center font-bold text-gray-700 mb-3 line-clamp-2 min-h-[3rem]">{item.word}</p>
+                              <button 
+                                onClick={() => { reactPlayTap(); reactSpeakText(item.word); }}
+                                className="bg-sky-200 text-sky-700 p-2 rounded-full hover:bg-sky-300 w-full flex justify-center transition-all"
+                              >
+                                <Volume2Icon size={20} />
+                              </button>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+
+                      <div className="bg-white/80 backdrop-blur-sm p-6 rounded-3xl shadow-lg border-2 border-pink-200">
+                        <h3 className="text-2xl font-bold text-pink-800 mb-6 font-fredoka text-center">Contoh Ayat</h3>
+                        <div className="space-y-3">
+                          {reactCategoriesData[activeCategory].sentences.map((sentence, idx) => (
+                            <div key={idx} className="flex flex-col md:flex-row md:items-center gap-4 bg-pink-50 p-4 rounded-2xl border border-pink-100 hover:bg-pink-100 transition duration-150">
+                              <div className="hidden md:flex bg-pink-200 text-pink-800 font-black w-8 h-8 rounded-full items-center justify-center shrink-0">
+                                {idx + 1}
+                              </div>
+                              <p className="flex-1 text-lg font-medium text-gray-800 leading-relaxed">
+                                {renderHighlightedSentence(sentence)}
+                              </p>
+                              <button 
+                                onClick={() => { reactPlayTap(); reactSpeakText(sentence); }}
+                                className="self-end md:self-auto bg-pink-200 text-pink-700 p-2 rounded-full hover:bg-pink-300 shrink-0 transition-all"
+                              >
+                                <PlayIcon size={20} fill="currentColor" />
+                              </button>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+
+                      <div className="flex justify-center mt-12 mb-8">
+                        <button 
+                          onClick={handleCompleteNote}
+                          className="px-12 py-6 bg-gradient-to-r from-yellow-400 to-orange-400 text-white font-black text-2xl rounded-full shadow-[0_8px_0_#c2410c] hover:shadow-[0_4px_0_#c2410c] hover:translate-y-1 transition-all active:shadow-none active:translate-y-2 flex items-center gap-3 border-4 border-white font-fredoka animate-pulse"
+                        >
+                          <StarIcon size={32} fill="currentColor" /> 
+                          Dapatkan Cop Pasport! 
+                          <StarIcon size={32} fill="currentColor" />
+                        </button>
+                      </div>
+
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* 4. COMPLETION VIEW */}
+              {view === 'completion' && (
+                <div className="relative z-50 flex-1 flex flex-col items-center justify-center bg-indigo-900 text-white text-center p-8 overflow-hidden h-full">
+                  <ReactConfetti />
+                  <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-indigo-800 via-indigo-900 to-black opacity-90"></div>
+                  
+                  <div className="relative z-10 flex flex-col items-center">
+                    <h1 className="text-6xl md:text-8xl font-black text-yellow-300 font-fredoka text-shadow-title animate-pulse-glow mb-6">
+                      TAHNIAH!
+                    </h1>
+                    
+                    <div className="relative w-64 h-64 mb-8">
+                      <div className="absolute inset-0 bg-yellow-400 rounded-full animate-spin-slow-react opacity-30 blur-2xl"></div>
+                      <div className="w-full h-full bg-gradient-to-br from-yellow-200 via-yellow-400 to-yellow-600 rounded-full border-8 border-yellow-100 flex items-center justify-center shadow-2xl relative z-10">
+                        <div className="text-center">
+                          <div className="text-6xl mb-2">🏆</div>
+                          <div className="font-black text-xl text-yellow-900 font-fredoka leading-tight">
+                            PAKAR<br/>PENJODOH<br/>BILANGAN
+                          </div>
+                        </div>
+                      </div>
+                      <div className="absolute -bottom-4 left-1/2 transform -translate-x-1/2 w-80 text-center text-nowrap">
+                         <div className="bg-red-600 text-white font-bold py-2 px-6 rounded-lg border-2 border-red-300 shadow-lg text-lg uppercase tracking-wider relative z-20 animate-bounce-bear">
+                           Penjelajah Agung Nota PBil
+                         </div>
+                      </div>
+                    </div>
+
+                    <div className="bg-white/10 backdrop-blur-md p-6 rounded-3xl border-2 border-white/20 max-w-2xl mb-8">
+                      <div className="text-5xl mb-4 animate-bounce-bear">🐻✨</div>
+                      <p className="text-2xl md:text-3xl font-bold leading-relaxed text-indigo-100">
+                        "Kamu telah berjaya meneroka seluruh NOTA PBIL dan mengumpul ke-10 cop pasport. Kamu kini seorang Pakar!"
+                      </p>
+                    </div>
+
+                    <button 
+                      onClick={() => { reactPlaySuccessChime(); setStamps([]); setView('home'); }}
+                      className="px-8 py-4 bg-white text-indigo-900 font-bold text-xl rounded-full shadow-lg hover:bg-gray-100 transition flex items-center gap-2"
+                    >
+                      <PlayIcon size={20} /> Main Semula
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {/* CHATBOT INTERAKTIF BERUANG PBIL DENGAN AI */}
+              {view !== 'completion' && (
+                <div className="absolute bottom-6 right-6 z-50 flex flex-col items-end">
+                  
+                  {chatOpen && (
+                    <div className="bg-white w-[85vw] md:w-96 rounded-3xl shadow-2xl border-4 border-pink-200 mb-4 overflow-hidden flex flex-col h-[55vh] md:h-[450px] transform origin-bottom-right transition-all">
+                      {/* Header Chat */}
+                      <div className="bg-gradient-to-r from-purple-500 to-pink-500 p-4 text-white flex justify-between items-center">
+                        <div className="flex items-center gap-2 font-bold font-fredoka text-lg">
+                          <span className="text-2xl animate-bounce-bear">🐻</span> Beruang PBil
+                        </div>
+                        <button 
+                          type="button"
+                          onClick={() => { reactPlayTap(); setChatOpen(false); }} 
+                          className="hover:bg-white/20 p-1 rounded-full transition"
+                        >
+                          <XIcon size={20}/>
+                        </button>
+                      </div>
+                      
+                      {/* Log Perbualan */}
+                      <div className="flex-1 p-4 overflow-y-auto bg-slate-50 flex flex-col gap-3">
+                        {chatMessages.map((msg, idx) => (
+                          <div key={idx} className={`flex ${msg.sender === 'user' ? 'justify-end' : 'justify-start'}`}>
+                            <div className={`max-w-[85%] p-3 rounded-2xl text-sm font-medium relative group ${
+                              msg.sender === 'user' 
+                                ? 'bg-sky-500 text-white rounded-br-sm' 
+                                : 'bg-white border-2 border-pink-100 text-gray-700 rounded-bl-sm shadow-sm'
+                            }`}>
+                              {msg.text}
+                              
+                              {/* Butang Suara Khusus Untuk Mesej Bot */}
+                              {msg.sender === 'bot' && (
+                                <button 
+                                  onClick={() => { reactPlayTap(); reactSpeakText(msg.text); }}
+                                  className="absolute -right-8 top-2 bg-pink-100 text-pink-600 p-1.5 rounded-full opacity-0 group-hover:opacity-100 transition-opacity hover:bg-pink-200 shadow-sm md:block hidden"
+                                  title="Dengar mesej ini"
+                                >
+                                  <Volume2Icon size={14} />
+                                </button>
+                              )}
+                            </div>
+                          </div>
+                        ))}
+
+                        {/* Animasi Bot Sedang Berfikir */}
+                        {isBotTyping && (
+                          <div className="flex justify-start">
+                             <div className="bg-white border-2 border-pink-100 text-pink-500 rounded-2xl rounded-bl-sm p-3 shadow-sm flex items-center gap-2">
+                               <span className="text-lg">🐻</span>
+                               <div className="flex gap-1">
+                                 <span className="w-2 h-2 bg-pink-400 rounded-full animate-bounce"></span>
+                                 <span className="w-2 h-2 bg-pink-400 rounded-full animate-bounce" style={{ animationDelay: '0.2s' }}></span>
+                                 <span className="w-2 h-2 bg-pink-400 rounded-full animate-bounce" style={{ animationDelay: '0.4s' }}></span>
+                               </div>
+                             </div>
+                          </div>
+                        )}
+                        
+                        <div ref={chatEndRef} />
+                      </div>
+                      
+                      {/* Borang Input & Mikrofon Suara */}
+                      <form 
+                        onSubmit={handleChatSubmit} 
+                        className="p-3 bg-white border-t-2 border-gray-100 flex gap-2"
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        {/* Butang Input Suara (Mic) */}
+                        <button 
+                          type="button"
+                          onClick={handleVoiceInput}
+                          title="Cakap untuk menaip"
+                          className={`p-2 rounded-full transition flex items-center justify-center shrink-0 ${
+                            isListening ? 'bg-red-500 text-white animate-pulse' : 'bg-purple-100 text-purple-600 hover:bg-purple-200'
+                          }`}
+                          disabled={isBotTyping}
+                        >
+                          <MicIcon size={18} />
+                        </button>
+
+                        <input 
+                          type="text" 
+                          value={chatInput}
+                          onChange={(e) => setChatInput(e.target.value)}
+                          placeholder={isListening ? "Mendengar..." : (isBotTyping ? "Sedang berfikir..." : "Tanya Beruang PBil...")}
+                          className="flex-1 bg-gray-100 rounded-full px-4 py-2 outline-none focus:ring-2 focus:ring-pink-300 text-sm text-gray-700 disabled:opacity-50 min-w-0"
+                          disabled={isBotTyping}
+                        />
+                        
+                        <button 
+                          type="submit" 
+                          className="bg-pink-500 text-white p-2 rounded-full hover:bg-pink-600 transition flex items-center justify-center shrink-0 disabled:opacity-50"
+                          disabled={isBotTyping || !chatInput.trim()}
+                        >
+                          <SendIcon size={18} />
+                        </button>
+                      </form>
+                    </div>
+                  )}
+
+                  {/* Butang Toggle Chatbot */}
+                  <button 
+                    type="button"
+                    onClick={() => { reactPlayTap(); setChatOpen(!chatOpen); }}
+                    className="w-16 h-16 bg-gradient-to-r from-purple-500 to-pink-500 rounded-full shadow-[0_5px_15px_rgba(236,72,153,0.5)] flex items-center justify-center text-white hover:scale-110 transition-transform relative border-4 border-white"
+                  >
+                    {chatOpen ? <XIcon size={28} /> : <div className="text-3xl animate-bounce-bear">🐻</div>}
+                    {!chatOpen && <div className="absolute top-0 right-0 w-4 h-4 bg-red-500 rounded-full border-2 border-white animate-pulse"></div>}
+                  </button>
+                </div>
+              )}
+
+            </div>
+          );
+        }
+
+        const notaRoot = ReactDOM.createRoot(document.getElementById('react-nota-root'));
+        notaRoot.render(<App />);
+    </script>
+
+
+    <!-- ========================================================================================= -->
+    <!-- SCRIPT JS UTAMA UNTUK HALAMAN HUB UTAMA & SISTEM PARTIKEL LUARAN                           -->
+    <!-- ========================================================================================= -->
+    <script>
+        window.isOverlayOpen = false; 
+
+        // 1. SISTEM AUDIO TAMAN TEMA UTAMA
+        const AudioContextWindow = window.AudioContext || window.webkitAudioContext;
+        let audioCtx; let audioStarted = false;
+
+        function initAudio() { if (!audioCtx) audioCtx = new AudioContextWindow(); if (audioCtx.state === 'suspended') audioCtx.resume(); }
+
+        function playTone(freq, type, duration, vol = 0.1) {
+            if (!audioCtx) return; const osc = audioCtx.createOscillator(); const gainNode = audioCtx.createGain();
+            osc.type = type; osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+            gainNode.gain.setValueAtTime(vol, audioCtx.currentTime); gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + duration);
+            osc.connect(gainNode); gainNode.connect(audioCtx.destination); osc.start(); osc.stop(audioCtx.currentTime + duration);
+        }
+
+        const sfxUtama = {
+            hover: () => playTone(600, 'sine', 0.1, 0.02),
+            ding: () => { playTone(880, 'sine', 0.2, 0.1); setTimeout(() => playTone(1108, 'sine', 0.4, 0.1), 100); },
+            pop: () => playTone(600, 'sine', 0.15, 0.1, 200),
+            bgm: () => {
+                const notes = [523.25, 659.25, 783.99, 659.25]; let step = 0;
+                setInterval(() => { if(audioCtx && audioCtx.state === 'running' && !window.isOverlayOpen) { playTone(notes[step % notes.length], 'sine', 0.15, 0.01); step++; } }, 500);
+            }
+        };
+
+        document.body.addEventListener('click', () => { if (!audioStarted) { initAudio(); sfxUtama.bgm(); audioStarted = true; } }, { once: true });
+
+        // 2. SISTEM PARTIKEL TAMAN TEMA UTAMA
+        const canvasUtama = document.getElementById('effects-canvas'); const ctxUtama = canvasUtama.getContext('2d'); let particlesUtama = [];
+        function resizeCanvasUtama() { canvasUtama.width = window.innerWidth; canvasUtama.height = window.innerHeight; }
+        window.addEventListener('resize', resizeCanvasUtama); resizeCanvasUtama();
+
+        class ParticleUtama {
+            constructor(x, y, color, isFirework) {
+                this.x = x; this.y = y; this.color = color; this.isFirework = isFirework;
+                if (isFirework) { const angle = Math.random() * Math.PI * 2; const speed = Math.random() * 5 + 2; this.vx = Math.cos(angle) * speed; this.vy = Math.sin(angle) * speed; this.life = 1.0; this.decay = Math.random() * 0.02 + 0.015; this.size = Math.random() * 3 + 1; } 
+                else { this.vx = (Math.random() - 0.5) * 10; this.vy = (Math.random() - 1) * 10 - 5; this.life = 1.0; this.decay = 0.005; this.size = Math.random() * 8 + 4; this.spin = Math.random() * 360; this.spinSpeed = Math.random() * 10 - 5; }
+            }
+            update() { this.x += this.vx; this.y += this.vy; this.life -= this.decay; if (this.isFirework) this.vy += 0.05; else { this.vy += 0.2; this.spin += this.spinSpeed; } }
+            draw(ctx) { ctx.save(); ctx.globalAlpha = Math.max(0, this.life); ctx.fillStyle = this.color; if (this.isFirework) { ctx.beginPath(); ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2); ctx.fill(); } else { ctx.translate(this.x, this.y); ctx.rotate(this.spin * Math.PI / 180); ctx.fillRect(-this.size/2, -this.size/2, this.size, this.size); } ctx.restore(); }
+        }
+        function createExplosionUtama(x, y, isFirework = true) { const colors = ['#FF007F', '#00F0FF', '#FFDD00', '#FF3366', '#33FF66']; const count = isFirework ? 50 : 30; for (let i = 0; i < count; i++) { particlesUtama.push(new ParticleUtama(x, y, colors[Math.floor(Math.random() * colors.length)], isFirework)); } }
+        function animateParticlesUtama() { ctxUtama.clearRect(0, 0, canvasUtama.width, canvasUtama.height); for (let i = particlesUtama.length - 1; i >= 0; i--) { particlesUtama[i].update(); particlesUtama[i].draw(ctxUtama); if (particlesUtama[i].life <= 0) particlesUtama.splice(i, 1); } requestAnimationFrame(animateParticlesUtama); }
+        animateParticlesUtama();
+        setInterval(() => { if(!window.isOverlayOpen) { createExplosionUtama(Math.random() * canvasUtama.width, Math.random() * (canvasUtama.height / 2), true); } }, 3000);
+
+        document.querySelectorAll('.sound-hover').forEach(el => { el.addEventListener('mouseenter', () => { if(audioStarted && audioCtx.state === 'running') sfxUtama.hover(); }); });
+
+
+        // 3. FUNGSI PENGENDALI OVERLAY PINTAR (BERFUNGSI UNTUK KAD ATAU BUTANG)
+        function openOverlay(overlayId, iframeId, iframeSrc, isGame) {
+            initAudio(); sfxUtama.ding(); window.isOverlayOpen = true; 
+            
+            if(iframeId && iframeSrc) {
+                const iframe = document.getElementById(iframeId);
+                if(iframe.src === "" || iframe.src === window.location.href) iframe.src = iframeSrc;
+            }
+            
+            if(isGame) {
+                window.isGameActive = true;
+                if(typeof window.resizeGameCanvasTrigger === 'function') window.resizeGameCanvasTrigger();
+            }
+            
+            const overlay = document.getElementById(overlayId);
+            overlay.classList.remove('hidden'); 
+            overlay.style.display = 'flex'; 
+            setTimeout(() => { overlay.classList.remove('opacity-0'); overlay.classList.add('opacity-100'); }, 50);
+        }
+
+        function closeOverlay(overlayId, isGame) {
+            sfxUtama.pop(); window.isOverlayOpen = false;
+            if ('speechSynthesis' in window) window.speechSynthesis.cancel(); // Matikan audio apabila overlay ditutup
+            
+            const overlay = document.getElementById(overlayId);
+            overlay.classList.remove('opacity-100'); overlay.classList.add('opacity-0'); 
+            
+            if(isGame) {
+                window.isGameActive = false;
+                if(window.gameAudioEngineInstance) window.gameAudioEngineInstance.stopBgm();
+                if(typeof window.forceGameReset === 'function') window.forceGameReset();
+            }
+            setTimeout(() => { overlay.classList.add('hidden'); overlay.style.display = 'none'; }, 500);
+        }
+
+        // BINDING EVENT LISTENER KE KAD DAN BUTANG HUB UTAMA
+        const bindTrigger = (cardId, btnId, callback) => {
+            const card = document.getElementById(cardId);
+            const btn = document.getElementById(btnId);
+            const trigger = (e) => { 
+                e.stopPropagation(); 
+                if(e.clientX) createExplosionUtama(e.clientX, e.clientY, true); 
+                callback(); 
+            };
+            if(card) card.addEventListener('click', trigger);
+            if(btn) btn.addEventListener('click', trigger);
+        };
+
+        bindTrigger('card-nota', 'btnOpenNota', () => openOverlay('notaOverlay', null, null, false));
+        bindTrigger('card-latihan', 'btnOpenLatihan', () => openOverlay('latihanOverlay', 'geniallyFrame', 'https://view.genially.com/69dd6ea2c73a2566eb183d84', false));
+        bindTrigger('card-permainan', 'btnOpenGame', () => openOverlay('gameOverlay', null, null, true));
+
+        // BUTANG TUTUP (PANGKAH)
+        document.getElementById('btnCloseNota').addEventListener('click', (e) => { e.stopPropagation(); closeOverlay('notaOverlay', false); });
+        document.getElementById('btnCloseLatihan').addEventListener('click', (e) => { e.stopPropagation(); closeOverlay('latihanOverlay', false); });
+        document.getElementById('btnCloseGame').addEventListener('click', (e) => { e.stopPropagation(); closeOverlay('gameOverlay', true); });
+    </script>
+
+    <!-- ========================================================================================= -->
+    <!-- SCRIPT JS UTAMA UNTUK ENJIN PERMAINAN PAUBIL ANJAL (100% KOD ASAL TANPA EDIT)               -->
+    <!-- ========================================================================================= -->
+    <script>
+        // Membungkus enjin permainan di dalam skop IIFE tersendiri untuk kebersihan kod
+        (function() {
+            // Penjana Partikel Skrin Utama (Sparkles Hiasan)
+            function generateSparkles(containerId, count) {
+                const container = document.getElementById(containerId);
+                if (!container) return;
+                container.innerHTML = '';
+                for (let i = 0; i < count; i++) {
+                    let sparkle = document.createElement('div');
+                    sparkle.className = 'magical-sparkle';
+                    sparkle.style.left = Math.random() * 100 + '%';
+                    sparkle.style.top = Math.random() * 100 + '%';
+                    let size = Math.random() * 6 + 2;
+                    sparkle.style.width = size + 'px';
+                    sparkle.style.height = size + 'px';
+                    sparkle.style.animationDuration = (Math.random() * 3 + 2) + 's';
+                    sparkle.style.animationDelay = (Math.random() * 2) + 's';
+                    container.appendChild(sparkle);
+                }
+            }
+            
+            generateSparkles('sparkleContainer1', 40);
+            generateSparkles('sparkleContainer2', 40);
+
+            // --- 1. SUNTIKAN AUDIO (Web Audio API Synthesizer) ---
+            class GameAudioEngine {
+                constructor() {
+                    this.ctx = null;
+                    this.isMuted = false;
+                    this.bgmInterval = null;
+                }
+
+                init() {
+                    if (this.ctx) return;
+                    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                    this.ctx = new AudioContextClass();
+                }
+
+                playBoing() {
+                    if (this.isMuted || !this.ctx) return;
+                    this.init();
+                    let osc = this.ctx.createOscillator();
+                    let gain = this.ctx.createGain();
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(160, this.ctx.currentTime);
+                    osc.frequency.exponentialRampToValueAtTime(480, this.ctx.currentTime + 0.12);
+                    gain.gain.setValueAtTime(0.25, this.ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + 0.22);
+                    osc.start();
+                    osc.stop(this.ctx.currentTime + 0.23);
+                }
+
+                playTing() {
+                    if (this.isMuted || !this.ctx) return;
+                    this.init();
+                    let osc1 = this.ctx.createOscillator();
+                    let osc2 = this.ctx.createOscillator();
+                    let gain = this.ctx.createGain();
+                    osc1.connect(gain);
+                    osc2.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc1.type = 'sine';
+                    osc2.type = 'sine';
+                    osc1.frequency.setValueAtTime(987.77, this.ctx.currentTime);
+                    osc1.frequency.exponentialRampToValueAtTime(1318.51, this.ctx.currentTime + 0.08);
+                    osc2.frequency.setValueAtTime(1174.66, this.ctx.currentTime);
+                    osc2.frequency.exponentialRampToValueAtTime(1567.98, this.ctx.currentTime + 0.08);
+                    gain.gain.setValueAtTime(0.15, this.ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + 0.3);
+                    osc1.start();
+                    osc2.start();
+                    osc1.stop(this.ctx.currentTime + 0.31);
+                    osc2.stop(this.ctx.currentTime + 0.31);
+                }
+
+                playVictory() {
+                    if (this.isMuted || !this.ctx) return;
+                    this.init();
+                    const notes = [261.63, 329.63, 392.00, 523.25];
+                    notes.forEach((freq, index) => {
+                        let osc = this.ctx.createOscillator();
+                        let gain = this.ctx.createGain();
+                        osc.connect(gain);
+                        gain.connect(this.ctx.destination);
+                        osc.type = 'triangle';
+                        osc.frequency.setValueAtTime(freq, this.ctx.currentTime + (index * 0.07));
+                        gain.gain.setValueAtTime(0.2, this.ctx.currentTime + (index * 0.07));
+                        gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + (index * 0.07) + 0.22);
+                        osc.start(this.ctx.currentTime + (index * 0.07));
+                        osc.stop(this.ctx.currentTime + (index * 0.07) + 0.23);
+                    });
+                }
+
+                playBuzz() {
+                    if (this.isMuted || !this.ctx) return;
+                    this.init();
+                    let osc = this.ctx.createOscillator();
+                    let gain = this.ctx.createGain();
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(170, this.ctx.currentTime);
+                    osc.frequency.linearRampToValueAtTime(100, this.ctx.currentTime + 0.25);
+                    gain.gain.setValueAtTime(0.3, this.ctx.currentTime);
+                    gain.gain.linearRampToValueAtTime(0.01, this.ctx.currentTime + 0.3);
+                    osc.start();
+                    osc.stop(this.ctx.currentTime + 0.31);
+                }
+
+                playCelebration() {
+                    if (this.isMuted || !this.ctx) return;
+                    this.init();
+                    const notes = [523.25, 659.25, 783.99, 1046.50, 1318.51, 1567.98, 2093.00];
+                    notes.forEach((freq, index) => {
+                        let osc = this.ctx.createOscillator();
+                        let gain = this.ctx.createGain();
+                        osc.connect(gain);
+                        gain.connect(this.ctx.destination);
+                        osc.type = 'sine';
+                        osc.frequency.setValueAtTime(freq, this.ctx.currentTime + (index * 0.05));
+                        gain.gain.setValueAtTime(0.15, this.ctx.currentTime + (index * 0.05));
+                        gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + (index * 0.05) + 0.35);
+                        osc.start(this.ctx.currentTime + (index * 0.05));
+                        osc.stop(this.ctx.currentTime + (index * 0.05) + 0.4);
+                    });
+                }
+
+                startBgm() {
+                    this.init();
+                    if (this.bgmInterval) clearInterval(this.bgmInterval);
+                    if (this.isMuted) return;
+
+                    const chords = [
+                        [261.63, 329.63, 392.00], 
+                        [196.00, 246.94, 293.66], 
+                        [220.00, 261.63, 329.63], 
+                        [174.61, 220.00, 261.63]  
+                    ];
+
+                    let step = 0;
+                    this.bgmInterval = setInterval(() => {
+                        if (this.isMuted || !this.ctx) return;
+                        if (this.ctx.state === 'suspended') return;
+
+                        let chordIndex = Math.floor(step / 4) % chords.length;
+                        let noteIndex = step % 3;
+                        let freq = chords[chordIndex][noteIndex] * 2; 
+
+                        let osc = this.ctx.createOscillator();
+                        let gain = this.ctx.createGain();
+                        osc.connect(gain);
+                        gain.connect(this.ctx.destination);
+                        osc.type = 'triangle';
+                        osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+                        gain.gain.setValueAtTime(0.04, this.ctx.currentTime);
+                        gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.3);
+                        osc.start();
+                        osc.stop(this.ctx.currentTime + 0.35);
+                        step++;
+                    }, 380);
+                }
+
+                stopBgm() {
+                    if (this.bgmInterval) {
+                        clearInterval(this.bgmInterval);
+                        this.bgmInterval = null;
+                    }
+                }
+
+                toggleMute() {
+                    this.isMuted = !this.isMuted;
+                    if (this.isMuted) {
+                        this.stopBgm();
+                    } else {
+                        this.startBgm();
+                    }
+                    return this.isMuted;
+                }
+            }
+
+            const sfx = new GameAudioEngine();
+            window.gameAudioEngineInstance = sfx;
+
+            // --- SISTEM TEXT-TO-SPEECH (TTS) BAHASA MELAYU ---
+            function sebutBahasaMelayu(teks) {
+                if ('speechSynthesis' in window) {
+                    window.speechSynthesis.cancel();
+                    const sebutan = new SpeechSynthesisUtterance(teks);
+                    sebutan.lang = 'ms-MY'; 
+                    sebutan.rate = 0.85;    
+                    
+                    const voices = window.speechSynthesis.getVoices();
+                    const malayVoice = voices.find(v => v.lang.includes('ms') || v.lang.includes('MS'));
+                    if (malayVoice) {
+                        sebutan.voice = malayVoice;
+                    }
+                    
+                    window.speechSynthesis.speak(sebutan);
+                } else {
+                    console.warn("Speech Synthesis tidak disokong pada pelayar ini.");
+                }
+            }
+
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.onvoiceschanged = () => {
+                    window.speechSynthesis.getVoices();
+                };
+            }
+
+            // --- 2. BANK SOALAN PENJODOH BILANGAN (10 Soalan Utama) ---
+            const questionsDatabase = [
+                { id: 1, question: "Pak cik memelihara tiga ______ kucing di rumahnya.", options: ["A. keping", "B. ekor", "C. biji", "D. batang"], correct: "B", correctAnswerStr: "B. ekor (digunakan untuk haiwan)", textToRead: "Pak cik memelihara tiga tempat kosong kucing di rumahnya." },
+                { id: 2, question: "Ibu membeli lima ______ nanas di pasar tani.", options: ["A. biji", "B. pasang", "C. sekawan", "D. batang"], correct: "A", correctAnswerStr: "A. biji (digunakan untuk buah-buahan)", textToRead: "Ibu membeli lima tempat kosong nanas di pasar tani." },
+                { id: 3, question: "Adik menaiki se_________ kereta yang tidak dikenali.", options: ["A. ekor", "B. keping", "C. buah", "D. sekuntum"], correct: "C", correctAnswerStr: "C. buah (digunakan untuk kenderaan & bangunan)", textToRead: "Adik menaiki se tempat kosong kereta yang tidak dikenali." },
+                { id: 4, question: "Kakak menggunakan dua ______ roti untuk membuat sandwic.", options: ["A. batang", "B. keping", "C. biji", "D. buah"], correct: "B", correctAnswerStr: "B. keping (digunakan untuk benda nipis & rata)", textToRead: "Kakak menggunakan dua tempat kosong roti untuk membuat sandwic." },
+                { id: 5, question: "Saya memakai se______ kasut sekolah baharu yang dibeli oleh ayah.", options: ["A. pasang", "B. ekor", "C. jambak", "D. kuntum"], correct: "A", correctAnswerStr: "A. pasang (digunakan untuk benda berpasangan)", textToRead: "Saya memakai se tempat kosong kasut sekolah baharu yang dibeli oleh ayah." },
+                { id: 6, question: "______ burung merpati terbang rendah di kawasan sawah padi itu.", options: ["A. Sekuntum", "B. Sebiji", "C. Sekawan", "D. Sebatang"], correct: "C", correctAnswerStr: "C. Sekawan (kumpulan haiwan berkumpul)", textToRead: "Tempat kosong burung merpati terbang rendah di kawasan sawah padi itu." },
+                { id: 7, question: "Pihak majlis perbandaran sedang menjalankan kerja-kerja membaiki ______ jalan raya yang berlubang.", options: ["A. sekuntum", "B. sebiji", "C. sebatang", "D. sekeping"], correct: "C", correctAnswerStr: "C. sebatang (digunakan untuk benda panjang)", textToRead: "Pihak majlis perbandaran sedang menjalankan kerja-kerja membaiki tempat kosong jalan raya yang berlubang." },
+                { id: 8, question: "Adik memberikan se______ bunga ros kepada cikgu sempena Hari Guru.", options: ["A. kuntum", "B. ekor", "C. batang", "D. keping"], correct: "A", correctAnswerStr: "A. kuntum (digunakan untuk bunga)", textToRead: "Adik memberikan se tempat kosong bunga ros kepada cikgu sempena Hari Guru." },
+                { id: 9, question: "Ibu menggoreng se______ telur mata kerbau untuk sarapan pagi.", options: ["A. kuntum", "B. biji", "C. batang", "D. kawan"], correct: "B", correctAnswerStr: "B. biji (digunakan untuk benda kecil & bulat)", textToRead: "Ibu menggoreng se tempat kosong telur mata kerbau untuk sarapan pagi." },
+                { id: 10, question: "Pak Mat meletakkan se______ kerusi di bawah pokok itu untuk berehat.", options: ["A. biji", "B. keping", "C. buah", "D. ekor"], correct: "C", correctAnswerStr: "C. buah (digunakan untuk perabot)", textToRead: "Pak Mat meletakkan se tempat kosong kerusi di bawah pokok itu untuk berehat." }
+            ];
+
+            // Palet warna warni awan (Minimalis Pastel)
+            const cloudColorPalette = [
+                { top: '#e0f2fe', bottom: '#bae6fd', shadow: '#38bdf8', stroke: '#0284c7' }, 
+                { top: '#ffe4e6', bottom: '#fecdd3', shadow: '#fda4af', stroke: '#e11d48' }, 
+                { top: '#f0fdf4', bottom: '#dcfce7', shadow: '#bbf7d0', stroke: '#16a34a' }, 
+                { top: '#faf5ff', bottom: '#f3e8ff', shadow: '#e9d5ff', stroke: '#7c3aed' }, 
+                { top: '#fff7ed', bottom: '#ffedd5', shadow: '#fed7aa', stroke: '#ea580c' }, 
+                { top: '#f0fdfa', bottom: '#ccfbf1', shadow: '#99f6e4', stroke: '#0d9488' }  
+            ];
+
+            // --- 3. INisialisasi CANVAS DAN KONTEKS ---
+            const canvas = document.getElementById('gameCanvas');
+            const ctx = canvas.getContext('2d');
+
+            function resizeGameCanvas() {
+                const container = document.getElementById('gameContainer');
+                if (!container || container.clientWidth === 0) return;
+                const dpr = window.devicePixelRatio || 1;
+                canvas.width = container.clientWidth * dpr;
+                canvas.height = container.clientHeight * dpr;
+                ctx.setTransform(1, 0, 0, 1, 0, 0);
+                ctx.scale(dpr, dpr);
+                canvas.style.width = container.clientWidth + 'px';
+                canvas.style.height = container.clientHeight + 'px';
+            }
+            window.addEventListener('resize', resizeGameCanvas);
+            window.resizeGameCanvasTrigger = resizeGameCanvas;
+
+            // Referensi Elemen DOM
+            const DOM = {
+                startScreen: document.getElementById('startScreen'),
+                welcomeScreen: document.getElementById('welcomeScreen'),
+                hud: document.getElementById('hud'),
+                altitudeTracker: document.getElementById('altitudeTracker'),
+                mobileControls: document.getElementById('mobileControls'),
+                goToWelcomeBtn: document.getElementById('goToWelcomeBtn'),
+                startAdventureBtn: document.getElementById('startAdventureBtn'),
+                playerNameInput: document.getElementById('playerNameInput'),
+                welcomeNameDisplay: document.getElementById('welcomeNameDisplay'),
+                victoryNameDisplayFinal: document.getElementById('victoryNameDisplayFinal'),
+                audioToggleBtn: document.getElementById('audioToggleBtn'),
+                coinCountText: document.getElementById('coinCountText'),
+                scoreText: document.getElementById('scoreText'),
+                correctProgressText: document.getElementById('correctProgressText'),
+                questionModal: document.getElementById('questionModal'),
+                modalQuestionTitle: document.getElementById('modalQuestionTitle'),
+                questionText: document.getElementById('questionText'),
+                optionsContainer: document.getElementById('optionsContainer'),
+                btnSpeakQuestion: document.getElementById('btnSpeakQuestion'),
+                feedbackModal: document.getElementById('feedbackModal'),
+                feedbackCard: document.getElementById('feedbackCard'),
+                feedbackIcon: document.getElementById('feedbackIcon'),
+                feedbackResultTitle: document.getElementById('feedbackResultTitle'),
+                feedbackDetailText: document.getElementById('feedbackDetailText'),
+                closeFeedbackBtn: document.getElementById('closeFeedbackBtn'),
+                gameOverScreen: document.getElementById('gameOverScreen'),
+                gameOverReason: document.getElementById('gameOverReason'),
+                goScoreText: document.getElementById('goScoreText'),
+                goCoinText: document.getElementById('goCoinText'),
+                restartBtnGameOver: document.getElementById('restartBtnGameOver'),
+                victoryScreen: document.getElementById('victoryScreen'),
+                victoryStars: document.getElementById('victoryStars'),
+                victoryStatusTitle: document.getElementById('victoryStatusTitle'),
+                vicScoreText: document.getElementById('vicScoreText'),
+                vicCoinsText: document.getElementById('vicCoinsText'),
+                restartBtnVictory: document.getElementById('restartBtnVictory'),
+                altitudeProgressFill: document.getElementById('altitudeProgressFill'),
+                altitudePauIcon: document.getElementById('altitudePauIcon'),
+                cloudEmoji: document.getElementById('cloudEmoji'),
+                btnMoveLeft: document.getElementById('btnMoveLeft'),
+                btnMoveRight: document.getElementById('btnMoveRight'),
+                btnJump: document.getElementById('btnJump')
+            };
+
+            // --- 4. STATE UTAMA PERMAINAN ---
+            let gameState = {
+                playerName: "Pengembara",
+                running: false,
+                paused: false,
+                score: 0,
+                coinsCollected: 0,
+                correctAnswersCount: 0, 
+                cameraY: 0,
+                keys: {},
+                lastTime: 0,
+                currentActiveQuestion: null,
+                particles: []
+            };
+
+            // --- 5. ENTITAS KANVAS ---
+            class Particle {
+                constructor(x, y, color) {
+                    this.x = x;
+                    this.y = y;
+                    this.color = color;
+                    this.size = Math.random() * 5 + 3;
+                    this.vx = (Math.random() - 0.5) * 7;
+                    this.vy = (Math.random() - 0.5) * 7 - 2;
+                    this.life = 1.0;
+                    this.decay = Math.random() * 0.04 + 0.02;
+                }
+                update() {
+                    this.x += this.vx;
+                    this.y += this.vy;
+                    this.vy += 0.12;
+                    this.life -= this.decay;
+                }
+                draw(context) {
+                    context.save();
+                    context.globalAlpha = this.life;
+                    context.fillStyle = this.color;
+                    context.beginPath();
+                    context.arc(this.x, this.y - gameState.cameraY, this.size, 0, Math.PI * 2);
+                    context.fill();
+                    context.restore();
+                }
+            }
+
+            class PauCharacter {
+                constructor(x, y) {
+                    this.x = x;
+                    this.y = y;
+                    this.width = 44;
+                    this.height = 44;
+                    this.vx = 0;
+                    this.vy = 0;
+                    
+                    this.speed = 5.8;
+                    this.gravity = 0.32;
+                    this.jumpStrength = -11.5;
+                    this.onGround = false;
+                    
+                    this.jumpCount = 0;
+                    this.maxJumps = 2;
+                    this.wasJumpKeyPressed = false;
+                    
+                    this.scaleX = 1;
+                    this.scaleY = 1;
+                    this.facingRight = true;
+                    this.state = 'idle';
+                    this.blinkTimer = 0;
+                    this.isBlinking = false;
+                }
+
+                update() {
+                    let moveLeft = gameState.keys['ArrowLeft'] || touchLeftActive;
+                    let moveRight = gameState.keys['ArrowRight'] || touchRightActive;
+                    let doJump = gameState.keys['ArrowUp'] || gameState.keys[' '] || touchJumpActive;
+
+                    if (moveLeft) {
+                        this.vx = -this.speed;
+                        this.facingRight = false;
+                        this.state = 'walking';
+                    } else if (moveRight) {
+                        this.vx = this.speed;
+                        this.facingRight = true;
+                        this.state = 'walking';
+                    } else {
+                        this.vx *= 0.65;
+                        if (Math.abs(this.vx) < 0.1) {
+                            this.vx = 0;
+                            this.state = 'idle';
+                        }
+                    }
+
+                    if (doJump) {
+                        if (!this.wasJumpKeyPressed) {
+                            if (this.onGround) {
+                                this.vy = this.jumpStrength;
+                                this.onGround = false;
+                                this.jumpCount = 1;
+                                sfx.playBoing();
+                                this.scaleX = 0.78;
+                                this.scaleY = 1.32;
+                            } else if (this.jumpCount < this.maxJumps) {
+                                this.vy = this.jumpStrength * 0.95;
+                                this.jumpCount++;
+                                sfx.playBoing();
+                                this.scaleX = 0.75;
+                                this.scaleY = 1.35;
+                                createExplosion(this.x + this.width / 2, this.y + this.height, '#ffffff', 8);
+                            }
+                            this.wasJumpKeyPressed = true;
+                        }
+                    } else {
+                        this.wasJumpKeyPressed = false;
+                    }
+
+                    this.vy += this.gravity;
+                    if (this.vy > 12) this.vy = 12;
+
+                    if (!this.onGround) {
+                        this.state = this.vy < 0 ? 'jumping' : 'falling';
+                    }
+
+                    this.x += this.vx;
+                    this.y += this.vy;
+
+                    const playWidth = canvas.width / (window.devicePixelRatio || 1);
+                    if (this.x < -this.width / 2) {
+                        this.x = playWidth - this.width / 2;
+                    } else if (this.x > playWidth - this.width / 2) {
+                        this.x = -this.width / 2;
+                    }
+
+                    // JIKA PAU JATUH TERUS GAME OVER
+                    const playHeight = canvas.height / (window.devicePixelRatio || 1);
+                    if (this.y > gameState.cameraY + playHeight - 15) {
+                        handleDeath("Opps! Pau terjatuh dari awan. Sila cuba lagi!");
+                    }
+
+                    this.scaleX += (1 - this.scaleX) * 0.15;
+                    this.scaleY += (1 - this.scaleY) * 0.15;
+
+                    this.blinkTimer++;
+                    if (this.isBlinking && this.blinkTimer > 10) {
+                        this.isBlinking = false;
+                        this.blinkTimer = 0;
+                    } else if (!this.isBlinking && this.blinkTimer > 120 && Math.random() < 0.05) {
+                        this.isBlinking = true;
+                        this.blinkTimer = 0;
+                    }
+                }
+
+                draw(context) {
+                    context.save();
+                    const drawX = this.x + this.width / 2;
+                    const drawY = this.y + this.height - gameState.cameraY;
+
+                    context.translate(drawX, drawY);
+                    context.scale(this.scaleX, this.scaleY);
+
+                    context.fillStyle = 'rgba(0, 0, 0, 0.12)';
+                    context.beginPath();
+                    context.ellipse(0, -2, this.width / 2.2, 4, 0, 0, Math.PI * 2);
+                    context.fill();
+
+                    let bodyGrad = context.createRadialGradient(-4, -22, 4, 0, -18, this.width / 2);
+                    bodyGrad.addColorStop(0, '#fffbeb');
+                    bodyGrad.addColorStop(0.5, '#fef3c7');
+                    bodyGrad.addColorStop(1, '#fbcfe8');
+
+                    context.fillStyle = bodyGrad;
+                    context.strokeStyle = '#f59e0b';
+                    context.lineWidth = 3;
+                    context.beginPath();
+                    context.moveTo(0, -this.height);
+                    context.bezierCurveTo(this.width / 1.7, -this.height + 4, this.width / 1.6, -4, 0, -2);
+                    context.bezierCurveTo(-this.width / 1.6, -4, -this.width / 1.7, -this.height + 4, 0, -this.height);
+                    context.closePath();
+                    context.fill();
+                    context.stroke();
+
+                    context.fillStyle = 'rgba(244, 63, 94, 0.35)';
+                    context.beginPath();
+                    context.arc(-9, -15, 4.5, 0, Math.PI * 2);
+                    context.arc(9, -15, 4.5, 0, Math.PI * 2);
+                    context.fill();
+
+                    context.fillStyle = '#1e293b';
+                    let eyeScale = this.isBlinking ? 0.1 : 1.0;
+                    context.save();
+                    context.scale(1, eyeScale);
+                    context.beginPath();
+                    context.arc(-9, -21 / (eyeScale || 1), 3.2, 0, Math.PI * 2);
+                    context.arc(9, -21 / (eyeScale || 1), 3.2, 0, Math.PI * 2);
+                    context.fill();
+                    if (!this.isBlinking) {
+                        context.fillStyle = '#ffffff';
+                        context.beginPath();
+                        context.arc(-10, -22, 1.1, 0, Math.PI * 2);
+                        context.arc(8, -22, 1.1, 0, Math.PI * 2);
+                        context.fill();
+                    }
+                    context.restore();
+
+                    context.strokeStyle = '#92400e';
+                    context.lineWidth = 2.2;
+                    context.lineCap = 'round';
+                    context.beginPath();
+                    if (this.state === 'jumping' || this.state === 'winning') {
+                        context.fillStyle = '#f43f5e';
+                        context.beginPath();
+                        context.arc(0, -12, 3.5, 0, Math.PI, false);
+                        context.closePath();
+                        context.fill();
+                        context.stroke();
+                    } else {
+                        context.arc(-1.2, -13, 1.5, 0, Math.PI, false);
+                        context.stroke();
+                        context.beginPath();
+                        context.arc(1.2, -13, 1.5, 0, Math.PI, false);
+                        context.stroke();
+                    }
+                    context.restore();
+                }
+            }
+
+            class CloudPlatform {
+                constructor(id, x, y, isMoving = false, hasCoin = false, isVictoryPeak = false) {
+                    this.id = id;
+                    this.x = x;
+                    this.y = y;
+                    this.width = id === 1 ? 260 : (isVictoryPeak ? 280 : 120);
+                    this.height = 24; 
+                    this.isMoving = isMoving;
+                    this.vx = isMoving ? (Math.random() * 0.7 + 0.4) * (Math.random() > 0.5 ? 1 : -1) : 0;
+                    
+                    this.hasCoin = hasCoin;
+                    this.coinCollected = false;
+                    this.coinAngle = Math.random() * Math.PI * 2;
+                    this.isVictoryPeak = isVictoryPeak;
+
+                    const themeIndex = id % cloudColorPalette.length;
+                    this.theme = cloudColorPalette[themeIndex];
+                }
+
+                update() {
+                    if (this.isMoving) {
+                        const playWidth = canvas.width / (window.devicePixelRatio || 1);
+                        this.x += this.vx;
+                        if (this.x < 25 || this.x + this.width > playWidth - 25) {
+                            this.vx = -this.vx;
+                        }
+                    }
+                    this.coinAngle += 0.04;
+                }
+
+                draw(context) {
+                    context.save();
+                    const drawY = this.y - gameState.cameraY;
+
+                    this.drawMinimalistCloud(context, this.x, drawY, this.width, this.height, this.theme, this.isVictoryPeak);
+
+                    if (this.hasCoin && !this.coinCollected) {
+                        const coinX = this.x + this.width / 2;
+                        const coinY = drawY - 26 + Math.sin(this.coinAngle) * 3.5;
+                        context.save();
+                        context.translate(coinX, coinY);
+                        
+                        const scaleRot = Math.abs(Math.sin(this.coinAngle));
+                        context.scale(scaleRot, 1);
+
+                        context.fillStyle = '#eab308';
+                        context.strokeStyle = '#854d0e';
+                        context.lineWidth = 1.5;
+                        context.beginPath();
+                        context.arc(0, 0, 10, 0, Math.PI * 2);
+                        context.fill();
+                        context.stroke();
+
+                        context.fillStyle = '#fef08a';
+                        context.beginPath();
+                        context.arc(0, 0, 7, 0, Math.PI * 2);
+                        context.fill();
+
+                        context.fillStyle = '#854d0e';
+                        context.font = 'bold 10px Arial';
+                        context.textAlign = 'center';
+                        context.textBaseline = 'middle';
+                        context.fillText('?', 0, 0.5);
+
+                        context.restore();
+                    }
+
+                    if (this.isVictoryPeak) {
+                        const flagX = this.x + this.width / 2;
+                        const flagY = drawY - 45;
+
+                        context.strokeStyle = '#f8fafc';
+                        context.lineWidth = 3.5;
+                        context.beginPath();
+                        context.moveTo(flagX, drawY);
+                        context.lineTo(flagX, flagY);
+                        context.stroke();
+
+                        const waving = Math.sin(Date.now() * 0.008) * 3.5;
+                        context.fillStyle = '#ef4444';
+                        context.beginPath();
+                        context.moveTo(flagX, flagY);
+                        context.lineTo(flagX + 32, flagY + 6 + waving);
+                        context.lineTo(flagX, flagY + 16);
+                        context.closePath();
+                        context.fill();
+
+                        context.fillStyle = '#ffffff';
+                        context.font = 'bold 9px Arial';
+                        context.fillText("🏁", flagX + 10, flagY + 11 + waving / 2);
+                    }
+
+                    context.restore();
+                }
+
+                drawMinimalistCloud(context, x, y, w, h, theme, isVictoryPeak) {
+                    context.save();
+                    const r = h * 0.8;
+                    const drawCloudPath = () => {
+                        context.beginPath();
+                        context.moveTo(x + r, y + h);
+                        context.lineTo(x + w - r, y + h);
+                        context.arc(x + w - r, y + h - r, r, Math.PI * 0.5, Math.PI * 1.5, true);
+                        
+                        context.arc(x + w * 0.72, y + h * 0.2, h * 0.9, Math.PI * 1.8, Math.PI * 1.1, true);
+                        context.arc(x + w * 0.45, y - h * 0.1, h * 1.3, Math.PI * 1.9, Math.PI * 1.1, true);
+                        context.arc(x + w * 0.25, y + h * 0.2, h * 0.8, Math.PI * 1.9, Math.PI * 1.2, true);
+
+                        context.arc(x + r, y + h - r, r, Math.PI * 1.5, Math.PI * 0.5, true);
+                        context.closePath();
+                    };
+
+                    context.fillStyle = isVictoryPeak ? '#ffffff' : theme.stroke;
+                    context.save();
+                    context.translate(0, 3.5); 
+                    drawCloudPath();
+                    context.fill();
+                    context.restore();
+
+                    let fillGrad = context.createLinearGradient(x, y - h * 0.5, x, y + h);
+                    if (isVictoryPeak) {
+                        fillGrad.addColorStop(0, '#fbcfe8');
+                        fillGrad.addColorStop(1, '#c084fc');
+                    } else {
+                        fillGrad.addColorStop(0, theme.top);
+                        fillGrad.addColorStop(1, theme.bottom);
+                    }
+                    context.fillStyle = fillGrad;
+                    drawCloudPath();
+                    context.fill();
+
+                    context.save();
+                    context.globalAlpha = 0.5;
+                    context.fillStyle = isVictoryPeak ? '#a78bfa' : theme.shadow;
+                    
+                    context.beginPath();
+                    context.rect(x - 10, y + h * 0.45, w + 20, h * 0.6);
+                    context.clip();
+                    
+                    drawCloudPath();
+                    context.fill();
+                    context.restore();
+
+                    context.restore();
+                }
+            }
+
+            // --- 6. LATAR BELAKANG TAMAN BERKUALITAS TINGGI ---
+            class ThemeParkBackground {
+                constructor() {
+                    this.time = 0;
+                    this.balloons = [
+                        { x: 120, y: 150, size: 24, color: '#ec4899', speed: 0.1 },
+                        { x: 550, y: 80, size: 28, color: '#f59e0b', speed: 0.08 },
+                        { x: 800, y: 110, size: 26, color: '#3b82f6', speed: 0.12 }
+                    ];
+                    this.clouds = [{ x: 80, y: 100, w: 100 }, { x: 300, y: 60, w: 140 }, { x: 650, y: 120, w: 110 }];
+                }
+
+                update() {
+                    this.time += 0.01;
+                    this.balloons.forEach(b => {
+                        b.y += Math.sin(this.time * b.speed * 10) * 0.25;
+                        b.x += 0.1;
+                        const playWidth = canvas.width / (window.devicePixelRatio || 1);
+                        if (b.x > playWidth + 60) b.x = -60;
+                    });
+                    this.clouds.forEach(c => {
+                        c.x += 0.05;
+                        if (c.x > canvas.width / (window.devicePixelRatio || 1) + c.w) c.x = -c.w;
+                    });
+                }
+
+                draw(context) {
+                    const w = canvas.width / (window.devicePixelRatio || 1);
+                    const h = canvas.height / (window.devicePixelRatio || 1);
+                    if (w === 0 || h === 0) return;
+
+                    context.fillStyle = 'rgba(255, 255, 255, 0.25)';
+                    this.clouds.forEach(c => {
+                        const cy = c.y - gameState.cameraY * 0.02;
+                        context.beginPath();
+                        context.arc(c.x, cy, c.w * 0.3, Math.PI, 0);
+                        context.arc(c.x + c.w * 0.3, cy - c.w * 0.1, c.w * 0.4, Math.PI, 0);
+                        context.arc(c.x + c.w * 0.7, cy, c.w * 0.3, Math.PI, 0);
+                        context.fill();
+                    });
+
+                    const baseY = h - 180 - gameState.cameraY * 0.15; 
+                    
+                    context.fillStyle = '#6ee7b7';
+                    context.beginPath();
+                    context.ellipse(w * 0.2, baseY + 180, w * 0.6, 200, 0, 0, Math.PI * 2);
+                    context.ellipse(w * 0.8, baseY + 180, w * 0.7, 240, 0, 0, Math.PI * 2);
+                    context.fill();
+
+                    context.strokeStyle = '#94a3b8'; 
+                    context.lineWidth = 4;
+                    for (let i = 0; i <= w; i += 80) {
+                        context.beginPath();
+                        context.moveTo(i, baseY + 180);
+                        context.lineTo(i, baseY + 40 + Math.sin(i * 0.02) * 40);
+                        context.stroke();
+                    }
+                    context.strokeStyle = '#ef4444'; 
+                    ctx.lineWidth = 6;
+                    context.beginPath();
+                    for (let i = 0; i <= w; i += 20) {
+                        let ty = baseY + 40 + Math.sin(i * 0.02) * 40;
+                        if (i === 0) context.moveTo(i, ty);
+                        else context.lineTo(i, ty);
+                    }
+                    context.stroke();
+
+                    const cartX = (this.time * 150) % (w + 200) - 100;
+                    const cartY = baseY + 40 + Math.sin(cartX * 0.02) * 40;
+                    const angle = Math.cos(cartX * 0.02) * 0.8;
+                    context.save();
+                    context.translate(cartX, cartY);
+                    context.rotate(angle);
+                    context.fillStyle = '#facc15';
+                    context.fillRect(-15, -12, 30, 10);
+                    context.fillStyle = '#3b82f6';
+                    context.fillRect(-25, -12, 10, 10);
+                    context.fillRect(15, -12, 10, 10);
+                    context.restore();
+
+                    const wheelX = w - 160;
+                    const wheelY = baseY + 20;
+                    const radius = 80;
+                    context.save();
+                    context.strokeStyle = '#ffffff'; context.lineWidth = 3;
+                    context.beginPath(); 
+                    context.moveTo(wheelX, wheelY); context.lineTo(wheelX - 40, baseY + 180);
+                    context.moveTo(wheelX, wheelY); context.lineTo(wheelX + 40, baseY + 180);
+                    context.stroke();
+                    context.beginPath(); context.arc(wheelX, wheelY, radius, 0, Math.PI * 2); context.stroke(); 
+                    for (let i = 0; i < 10; i++) {
+                        let a = this.time * 0.5 + (i * (Math.PI * 2 / 10));
+                        let sx = wheelX + Math.cos(a) * radius;
+                        let sy = wheelY + Math.sin(a) * radius;
+                        context.beginPath(); context.moveTo(wheelX, wheelY); context.lineTo(sx, sy); context.stroke();
+                        context.save();
+                        context.translate(sx, sy);
+                        context.fillStyle = i % 2 === 0 ? '#ef4444' : '#10b981';
+                        context.fillRect(-6, -2, 12, 10);
+                        context.beginPath(); context.arc(0, -2, 6, Math.PI, 0); context.fill();
+                        context.restore();
+                    }
+                    context.restore();
+
+                    const dropX = 80;
+                    const dropY = baseY + 180;
+                    context.fillStyle = '#cbd5e1'; context.fillRect(dropX - 8, dropY - 140, 16, 140); 
+                    const seatY = dropY - 130 + Math.abs(Math.sin(this.time * 2)) * 100;
+                    context.fillStyle = '#f43f5e'; context.fillRect(dropX - 18, seatY, 36, 12); 
+                    context.fillStyle = '#1e293b'; context.beginPath(); context.arc(dropX, dropY - 140, 10, Math.PI, 0); context.fill();
+
+                    const carX = w * 0.35;
+                    const carY = baseY + 160;
+                    context.fillStyle = '#fbbf24'; context.fillRect(carX - 45, carY - 10, 90, 10); 
+                    context.fillStyle = '#e2e8f0'; context.fillRect(carX - 5, carY - 60, 10, 50); 
+                    context.strokeStyle = '#e2e8f0'; context.lineWidth = 2;
+                    for(let i=-30; i<=30; i+=30) {
+                        context.beginPath(); context.moveTo(carX + i, carY - 10); context.lineTo(carX + i, carY - 60); context.stroke();
+                        context.fillStyle = '#8b5cf6';
+                        let hY = carY - 35 + Math.sin(this.time * 3 + i) * 10;
+                        context.fillRect(carX + i - 8, hY, 16, 10); 
+                    }
+                    context.fillStyle = '#ef4444'; 
+                    context.beginPath(); context.moveTo(carX - 55, carY - 60); context.lineTo(carX + 55, carY - 60); context.lineTo(carX, carY - 90); context.fill();
+                    context.fillStyle = '#fcd34d';
+                    context.beginPath(); context.moveTo(carX - 18, carY - 60); context.lineTo(carX + 18, carY - 60); context.lineTo(carX, carY - 90); context.fill();
+
+                    const swX = w * 0.65;
+                    const swY = baseY + 150;
+                    context.fillStyle = '#fcd34d'; context.fillRect(swX - 6, swY - 80, 12, 80); 
+                    context.fillStyle = '#0ea5e9'; 
+                    context.beginPath(); context.moveTo(swX - 40, swY - 80); context.lineTo(swX + 40, swY - 80); context.lineTo(swX, swY - 110); context.fill();
+                    context.strokeStyle = '#94a3b8'; context.lineWidth = 1.5;
+                    for(let i=-1; i<=1; i+=1) {
+                        let spread = 25 * i + Math.sin(this.time * 4) * 15 * i; 
+                        context.beginPath(); context.moveTo(swX, swY - 80); context.lineTo(swX + spread, swY - 30); context.stroke();
+                        context.fillStyle = '#ec4899'; context.fillRect(swX + spread - 5, swY - 30, 10, 6); 
+                    }
+
+                    this.drawTent(context, 160, baseY + 180, '#ef4444', '#ffffff'); 
+                    this.drawTent(context, w - 80, baseY + 180, '#3b82f6', '#fcd34d'); 
+
+                    context.fillStyle = '#fde047'; 
+                    context.beginPath(); context.moveTo(0, baseY + 180);
+                    context.quadraticCurveTo(w * 0.5, baseY + 140, w, baseY + 180);
+                    context.lineTo(w, baseY + 250); context.lineTo(0, baseY + 250); context.fill();
+
+                    const fX = w * 0.5;
+                    const fY = baseY + 185;
+                    context.fillStyle = '#94a3b8'; context.fillRect(fX - 25, fY - 15, 50, 15); context.fillRect(fX - 10, fY - 35, 20, 20); 
+                    context.strokeStyle = '#38bdf8'; context.lineWidth = 2; 
+                    for(let i=1; i<=3; i++) {
+                        context.beginPath(); context.moveTo(fX, fY - 35);
+                        context.quadraticCurveTo(fX - 20 + i*10, fY - 60, fX - 30 + i*15, fY - 15); context.stroke();
+                    }
+
+                    this.drawTree(context, 40, baseY + 175);
+                    this.drawTree(context, w - 40, baseY + 160);
+                    this.drawTree(context, w * 0.25, baseY + 185);
+                    this.drawTree(context, w * 0.85, baseY + 190);
+
+                    context.strokeStyle = '#ffffff'; context.lineWidth = 1;
+                    context.beginPath(); context.moveTo(0, baseY + 30); context.quadraticCurveTo(w/2, baseY + 80, w, baseY + 30); context.stroke();
+                    const colors = ['#ef4444', '#facc15', '#3b82f6', '#10b981', '#ec4899'];
+                    for(let i=0; i<w; i+=40) {
+                        let by = baseY + 30 + (Math.sin((i / w) * Math.PI) * 25);
+                        context.fillStyle = colors[(i/40)%colors.length];
+                        context.beginPath(); context.moveTo(i, by); context.lineTo(i+15, by); context.lineTo(i+7.5, by+15); context.fill();
+                    }
+
+                    this.balloons.forEach(b => {
+                        const balloonY = b.y - gameState.cameraY * 0.12;
+                        context.save();
+                        context.translate(b.x, balloonY);
+                        context.fillStyle = '#78350f'; context.fillRect(-5, 16, 10, 6);
+                        context.strokeStyle = '#451a03'; context.lineWidth = 0.5;
+                        context.beginPath(); context.moveTo(-3, 8); context.lineTo(-3, 16);
+                        context.moveTo(3, 8); context.lineTo(3, 16); context.stroke();
+                        let balloonGrad = context.createRadialGradient(-3, -5, 2, 0, 0, 15);
+                        balloonGrad.addColorStop(0, '#ffffff'); balloonGrad.addColorStop(1, b.color);
+                        context.fillStyle = balloonGrad;
+                        context.beginPath(); context.arc(0, 0, 13, 0, Math.PI * 2); context.fill();
+                        context.restore();
+                    });
+                }
+
+                drawTent(ctx, x, y, c1, c2) {
+                    ctx.fillStyle = '#cbd5e1'; ctx.fillRect(x - 20, y - 20, 40, 20); 
+                    ctx.fillStyle = c1; ctx.beginPath(); ctx.moveTo(x - 25, y - 20); ctx.lineTo(x + 25, y - 20); ctx.lineTo(x, y - 45); ctx.fill();
+                    ctx.fillStyle = c2; ctx.beginPath(); ctx.moveTo(x - 8, y - 20); ctx.lineTo(x + 8, y - 20); ctx.lineTo(x, y - 45); ctx.fill();
+                }
+
+                drawTree(ctx, x, y) {
+                    ctx.fillStyle = '#78350f'; ctx.fillRect(x - 4, y - 20, 8, 20); 
+                    ctx.fillStyle = '#10b981'; ctx.beginPath(); ctx.arc(x, y - 25, 15, 0, Math.PI*2); ctx.fill(); 
+                    ctx.fillStyle = '#34d399'; ctx.beginPath(); ctx.arc(x - 5, y - 30, 10, 0, Math.PI*2); ctx.fill(); 
+                }
+            }
+
+            // --- 7. SISTEM ALGORITMA PENJANAAN AWAN TANPA HAD ---
+            let pauKarakter;
+            let awanSenarai = [];
+            let latarBelakang;
+            let awanIdPembilang = 1;
+            let highestGeneratedY = 460;
+            let lastCloudX = 200;
+
+            function ciptaDuniaPermainan() {
+                const playWidth = canvas.width / (window.devicePixelRatio || 1);
+                pauKarakter = new PauCharacter(playWidth / 2 - 22, 380);
+                awanSenarai = [];
+                latarBelakang = new ThemeParkBackground();
+
+                awanIdPembilang = 1;
+                highestGeneratedY = 460;
+                lastCloudX = playWidth / 2 - 55;
+
+                awanSenarai.push(new CloudPlatform(awanIdPembilang++, lastCloudX - 70, highestGeneratedY, false, false));
+
+                janaAwanSeterusnya(15);
+            }
+
+            function janaAwanSeterusnya(bilangan) {
+                const playWidth = canvas.width / (window.devicePixelRatio || 1);
+
+                for (let i = 0; i < bilangan; i++) {
+                    const verticalGap = Math.floor(Math.random() * 20) + 115;
+                    highestGeneratedY -= verticalGap;
+
+                    let nextX = lastCloudX + (Math.random() * 240 - 120);
+                    const cloudWidth = 120;
+                    const maxVal = playWidth - cloudWidth - 25;
+                    if (nextX < 25) nextX = 25 + Math.random() * 40;
+                    if (nextX > maxVal) nextX = maxVal - Math.random() * 40;
+
+                    lastCloudX = nextX;
+                    const isMoving = (awanIdPembilang > 4 && awanIdPembilang % 4 === 0);
+                    
+                    const currentId = awanIdPembilang;
+                    const hasCoin = ((currentId - 2) % 3 === 0) && (gameState.correctAnswersCount < 10);
+
+                    awanSenarai.push(new CloudPlatform(awanIdPembilang++, nextX, highestGeneratedY, isMoving, hasCoin));
+                }
+            }
+
+            function janaAwanPuncakKemenangan() {
+                highestGeneratedY -= 120;
+                const playWidth = canvas.width / (window.devicePixelRatio || 1);
+                const peakX = playWidth / 2 - 140;
+                
+                awanSenarai.push(new CloudPlatform(awanIdPembilang++, peakX, highestGeneratedY, false, false, true));
+            }
+
+            // --- 8. PEMACU KONTROL SENTUH & KEYBOARD ---
+            let touchLeftActive = false;
+            let touchRightActive = false;
+            let touchJumpActive = false;
+
+            window.addEventListener('keydown', (e) => {
+                if (['ArrowLeft', 'ArrowRight', 'ArrowUp', ' ', 'ArrowDown'].includes(e.key)) { e.preventDefault(); }
+                gameState.keys[e.key] = true;
+            });
+
+            window.addEventListener('keyup', (e) => {
+                gameState.keys[e.key] = false;
+            });
+
+            function registerTouchButton(btn, startCallback, endCallback) {
+                if(!btn) return;
+                btn.addEventListener('touchstart', (e) => { e.preventDefault(); startCallback(); }, { passive: false });
+                btn.addEventListener('touchend', (e) => { e.preventDefault(); endCallback(); }, { passive: false });
+                btn.addEventListener('touchcancel', (e) => { e.preventDefault(); endCallback(); }, { passive: false });
+            }
+
+            registerTouchButton(DOM.btnMoveLeft, () => { touchLeftActive = true; }, () => { touchLeftActive = false; });
+            registerTouchButton(DOM.btnMoveRight, () => { touchRightActive = true; }, () => { touchRightActive = false; });
+            registerTouchButton(DOM.btnJump, () => { touchJumpActive = true; }, () => { touchJumpActive = false; });
+
+            // --- 9. LOGIK PERMAINAN, KAWALAN KAMERA & KOLISION ---
+            function updateGame(deltaTime) {
+                if (!window.isGameActive || !gameState.running || gameState.paused) return;
+
+                latarBelakang.update();
+                pauKarakter.update();
+
+                if (pauKarakter.y < highestGeneratedY + 600) {
+                    janaAwanSeterusnya(10);
+                }
+
+                awanSenarai = awanSenarai.filter(awan => {
+                    const playHeight = canvas.height / (window.devicePixelRatio || 1);
+                    return awan.y < gameState.cameraY + playHeight + 300;
+                });
+
+                awanSenarai.forEach(awan => {
+                    awan.update();
+
+                    // Kolision Pendaratan
+                    if (pauKarakter.vy > 0) { 
+                        if (
+                            pauKarakter.x + pauKarakter.width * 0.15 < awan.x + awan.width &&
+                            pauKarakter.x + pauKarakter.width * 0.85 > awan.x &&
+                            pauKarakter.y + pauKarakter.height >= awan.y + 4 && 
+                            pauKarakter.y + pauKarakter.height - pauKarakter.vy <= awan.y + awan.height * 0.8
+                        ) {
+                            pauKarakter.y = awan.y + 4 - pauKarakter.height;
+                            pauKarakter.vy = 0;
+                            pauKarakter.onGround = true;
+                            pauKarakter.jumpCount = 0; 
+
+                            pauKarakter.scaleX = 1.25;
+                            pauKarakter.scaleY = 0.75;
+
+                            if (awan.isVictoryPeak) {
+                                checkVictoryCondition();
+                            }
+                        }
+                    }
+
+                    // Kolision Syiling Emas
+                    if (awan.hasCoin && !awan.coinCollected) {
+                        const coinX = awan.x + awan.width / 2;
+                        const coinY = awan.y - 26;
+                        const dist = Math.hypot((pauKarakter.x + pauKarakter.width / 2) - coinX, (pauKarakter.y + pauKarakter.height / 2) - coinY);
+
+                        if (dist < 28) {
+                            awan.coinCollected = true;
+                            gameState.score += 5;
+                            updateHudUI();
+
+                            createExplosion(coinX, coinY, '#fbbf24', 15);
+                            sfx.playTing();
+
+                            const soalan = questionsDatabase[gameState.correctAnswersCount % questionsDatabase.length];
+                            triggerQuestionModal(soalan);
+                        }
+                    }
+                });
+
+                // Kamera Lancar
+                const targetCameraY = pauKarakter.y - (canvas.height / (window.devicePixelRatio || 1)) * 0.55;
+                gameState.cameraY += (targetCameraY - gameState.cameraY) * 0.08;
+                if (gameState.cameraY > 0) { gameState.cameraY = 0; }
+
+                // Partikel
+                gameState.particles.forEach((p, idx) => {
+                    p.update();
+                    if (p.life <= 0) { gameState.particles.splice(idx, 1); }
+                });
+            }
+
+            // Langit Dinamik 3 Warna
+            function updateSkyColor() {
+                const count = gameState.correctAnswersCount;
+                let startColor, endColor;
+
+                if (count <= 3) {
+                    startColor = '#38bdf8'; endColor = '#bae6fd'; DOM.cloudEmoji.innerText = '☀️'; 
+                } else if (count <= 7) {
+                    startColor = '#6d28d9'; endColor = '#f43f5e'; DOM.cloudEmoji.innerText = '🌅'; 
+                } else {
+                    startColor = '#0f172a'; endColor = '#1e1b4b'; DOM.cloudEmoji.innerText = '🌌'; 
+                }
+
+                canvas.style.background = `linear-gradient(to bottom, ${startColor}, ${endColor})`;
+            }
+
+            function drawGame() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                latarBelakang.draw(ctx);
+                awanSenarai.forEach(awan => awan.draw(ctx));
+                pauKarakter.draw(ctx);
+                gameState.particles.forEach(p => p.draw(ctx));
+            }
+
+            function gameLoop(timestamp) {
+                let deltaTime = timestamp - gameState.lastTime;
+                if (!deltaTime) deltaTime = 0;
+                gameState.lastTime = timestamp;
+
+                updateGame(deltaTime);
+                drawGame();
+                requestAnimationFrame(gameLoop);
+            }
+
+            function createExplosion(x, y, color, count) {
+                for (let i = 0; i < count; i++) {
+                    gameState.particles.push(new Particle(x, y, color));
+                }
+            }
+
+            // --- 10. POPUP SOALAN & PEMILIHAN JAWAPAN (TTS BERSEPADU) ---
+            function triggerQuestionModal(questionObj) {
+                gameState.paused = true;
+                gameState.currentActiveQuestion = questionObj;
+
+                DOM.modalQuestionTitle.innerText = `SOALAN ${gameState.correctAnswersCount + 1} / 10`;
+                DOM.questionText.innerText = questionObj.question;
+
+                DOM.btnSpeakQuestion.onclick = () => { sebutBahasaMelayu(questionObj.textToRead); };
+                setTimeout(() => { sebutBahasaMelayu(questionObj.textToRead); }, 300);
+
+                DOM.optionsContainer.innerHTML = '';
+                questionObj.options.forEach(opt => {
+                    const optLetter = opt.charAt(0);
+                    const optText = opt.substring(3);
+
+                    const wrapper = document.createElement('div');
+                    wrapper.className = "flex items-center gap-1.5 w-full";
+
+                    const button = document.createElement('button');
+                    button.className = "option-btn flex-1 py-3 px-4 bg-white hover:bg-amber-50 active:scale-95 border-2 border-gray-200 hover:border-amber-400 rounded-xl font-bold text-gray-700 transition-all text-sm text-left flex items-center gap-2 shadow-sm font-header";
+                    button.innerHTML = `
+                        <span class="bg-amber-500 text-white w-6 h-6 flex items-center justify-center rounded-full text-xs shadow-sm font-header">${optLetter}</span>
+                        <span class="text-gray-800 font-bold">${optText}</span>
+                    `;
+
+                    button.addEventListener('click', () => {
+                        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+                        handleAnswerSelection(optLetter, questionObj);
+                    });
+
+                    const audioBtn = document.createElement('button');
+                    audioBtn.className = "p-3 bg-amber-100 hover:bg-amber-200 text-amber-700 rounded-xl transition-colors text-sm shadow-sm flex items-center justify-center shrink-0 w-12 h-12";
+                    audioBtn.innerHTML = "🔊";
+                    audioBtn.addEventListener('click', (e) => {
+                        e.stopPropagation(); 
+                        sebutBahasaMelayu(`Pilihan ${optLetter}. ${optText}.`);
+                    });
+
+                    wrapper.appendChild(button);
+                    wrapper.appendChild(audioBtn);
+                    DOM.optionsContainer.appendChild(wrapper);
+                });
+
+                DOM.questionModal.classList.remove('hidden');
+            }
+
+            function handleAnswerSelection(selectedLetter, questionObj) {
+                DOM.questionModal.classList.add('hidden');
+                const isCorrect = (selectedLetter === questionObj.correct);
+
+                DOM.feedbackModal.classList.remove('hidden');
+                DOM.feedbackCard.className = "pop-in w-full max-w-md rounded-[2.5rem] p-8 text-center shadow-[0_20px_50px_rgba(0,0,0,0.5)] border-4 flex flex-col items-center gap-4 ";
+
+                if (isCorrect) {
+                    DOM.feedbackCard.classList.add('bg-emerald-600', 'border-emerald-300');
+                    DOM.feedbackIcon.innerText = '✅';
+                    DOM.feedbackResultTitle.innerText = 'BETUL!';
+                    DOM.feedbackDetailText.innerHTML = `Sempurna!<br><br><span class="text-yellow-300 font-bold text-lg font-header">${questionObj.correctAnswerStr}</span>`;
+
+                    gameState.score += 10; 
+                    gameState.correctAnswersCount++;
+                    gameState.coinsCollected++;
+                    sfx.playVictory();
+
+                    const pX = pauKarakter.x + pauKarakter.width / 2;
+                    const pY = pauKarakter.y + pauKarakter.height / 2;
+                    createExplosion(pX, pY, '#10b981', 25);
+                    createExplosion(pX, pY, '#facc15', 15);
+
+                    if (gameState.correctAnswersCount === 10) {
+                        janaAwanPuncakKemenangan();
+                    }
+
+                } else {
+                    DOM.feedbackCard.classList.add('bg-rose-600', 'border-rose-300');
+                    DOM.feedbackIcon.innerText = '❌';
+                    DOM.feedbackResultTitle.innerText = 'SALAH';
+                    DOM.feedbackDetailText.innerHTML = `Opps!<br><br>Jawapan tepat ialah:<br><span class="text-yellow-300 font-bold text-lg font-header">${questionObj.correctAnswerStr}</span>`;
+
+                    sfx.playBuzz();
+                    DOM.closeFeedbackBtn.innerText = "TERUSKAN ➔"; 
+                }
+
+                updateHudUI();
+            }
+
+            DOM.closeFeedbackBtn.addEventListener('click', () => {
+                DOM.feedbackModal.classList.add('hidden');
+                DOM.feedbackCard.classList.remove('bg-emerald-600', 'border-emerald-300', 'bg-rose-600', 'border-rose-300');
+                gameState.paused = false;
+            });
+
+            // --- 11. SISTEM KEMASKINI HUD & PENGENDALI KEMATIAN ---
+            function updateHudUI() {
+                DOM.scoreText.innerText = gameState.score;
+                DOM.coinCountText.innerText = `${gameState.coinsCollected}`;
+                DOM.correctProgressText.innerText = `${gameState.correctAnswersCount} / 10`;
+
+                const climbPercentage = (gameState.correctAnswersCount / 10) * 100;
+                DOM.altitudeProgressFill.style.height = `${climbPercentage}%`;
+                DOM.altitudePauIcon.style.bottom = `calc(${climbPercentage}% - 8px)`;
+
+                updateSkyColor();
+            }
+
+            // KEMATIAN: JIKA JATUH TERUS PERMAINAN TAMAT
+            function handleDeath(reason) {
+                 triggerGameOver(reason);
+            }
+
+            function triggerGameOver(reasonText) {
+                gameState.running = false;
+                sfx.stopBgm();
+                sfx.playBuzz(); 
+                if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+
+                DOM.gameOverReason.innerText = reasonText;
+                DOM.goScoreText.innerText = gameState.score;
+                DOM.goCoinText.innerText = `${gameState.correctAnswersCount}/10`;
+
+                DOM.gameOverScreen.classList.remove('hidden');
+                DOM.hud.classList.add('hidden');
+                DOM.altitudeTracker.classList.add('hidden');
+                DOM.mobileControls.classList.add('hidden');
+            }
+
+            function checkVictoryCondition() {
+                gameState.running = false;
+                sfx.stopBgm();
+                sfx.playCelebration();
+                if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+
+                createExplosion(pauKarakter.x + 22, pauKarakter.y + 22, '#facc15', 40);
+                createExplosion(pauKarakter.x + 22, pauKarakter.y + 22, '#4ade80', 40);
+
+                DOM.vicScoreText.innerText = gameState.score;
+                DOM.vicCoinsText.innerText = `${gameState.coinsCollected}`;
+
+                let stars = '⭐';
+                let title = 'Usaha Tangga Kejayaan!';
+                const total = gameState.score;
+
+                if (total >= 135) { stars = '⭐⭐⭐⭐⭐'; title = '🏆 Tokoh Bahasa Melayu!'; } 
+                else if (total >= 100) { stars = '⭐⭐⭐⭐'; title = '🥇 Cemerlang Gemilang!'; } 
+                else if (total >= 70) { stars = '⭐⭐⭐'; title = '🥈 Hebat & Pintar!'; } 
+                else if (total >= 40) { stars = '⭐⭐'; title = '🥉 Cemerlang Usaha!'; }
+
+                DOM.victoryStars.innerText = stars;
+                DOM.victoryStatusTitle.innerText = title;
+                
+                DOM.hud.classList.add('hidden');
+                DOM.altitudeTracker.classList.add('hidden');
+                DOM.mobileControls.classList.add('hidden');
+                
+                generateSparkles('victorySparkles', 50);
+                DOM.victoryScreen.classList.remove('hidden');
+            }
+
+            // --- 13. SET SEMULA KESELURUHAN PERMAINAN ---
+            window.forceGameReset = function() {
+                gameState.running = false;
+                sfx.stopBgm();
+                if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+                DOM.hud.classList.add('hidden');
+                DOM.altitudeTracker.classList.add('hidden');
+                DOM.mobileControls.classList.add('hidden');
+                DOM.gameOverScreen.classList.add('hidden');
+                DOM.victoryScreen.classList.add('hidden');
+                DOM.questionModal.classList.add('hidden');
+                DOM.feedbackModal.classList.add('hidden');
+                DOM.welcomeScreen.classList.add('hidden');
+                DOM.startScreen.classList.remove('hidden');
+                gameState.score = 0;
+                gameState.coinsCollected = 0;
+                gameState.correctAnswersCount = 0;
+                gameState.cameraY = 0;
+                gameState.keys = {};
+                gameState.particles = [];
+                gameState.paused = false;
+                updateHudUI();
+                ciptaDuniaPermainan();
+            };
+
+            function tetapanSemulaPermainan() {
+                DOM.welcomeScreen.classList.add('hidden');
+                DOM.gameOverScreen.classList.add('hidden');
+                DOM.victoryScreen.classList.add('hidden');
+                DOM.questionModal.classList.add('hidden');
+                DOM.feedbackModal.classList.add('hidden');
+
+                DOM.hud.classList.remove('hidden');
+                DOM.altitudeTracker.classList.remove('hidden');
+                DOM.mobileControls.classList.remove('hidden');
+
+                if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+
+                gameState.score = 0;
+                gameState.coinsCollected = 0;
+                gameState.correctAnswersCount = 0;
+                gameState.cameraY = 0;
+                gameState.keys = {};
+                gameState.particles = [];
+                gameState.paused = false;
+
+                ciptaDuniaPermainan();
+                updateHudUI();
+
+                gameState.running = true;
+                sfx.startBgm();
+            }
+
+            // Listeners click Start
+            DOM.goToWelcomeBtn.addEventListener('click', () => { 
+                const inputName = DOM.playerNameInput.value.trim();
+                if (inputName !== "") {
+                    gameState.playerName = inputName;
+                }
+                DOM.welcomeNameDisplay.innerText = gameState.playerName.toUpperCase();
+                DOM.victoryNameDisplayFinal.innerText = gameState.playerName.toUpperCase();
+                
+                DOM.startScreen.classList.add('hidden');
+                DOM.welcomeScreen.classList.remove('hidden');
+            });
+            
+            DOM.startAdventureBtn.addEventListener('click', () => {
+                sfx.init(); 
+                tetapanSemulaPermainan();
+            });
+            
+            DOM.restartBtnGameOver.addEventListener('click', tetapanSemulaPermainan);
+            DOM.restartBtnVictory.addEventListener('click', () => {
+                tetapanSemulaPermainan();
+            });
+            DOM.audioToggleBtn.addEventListener('click', () => {
+                const isMuted = sfx.toggleMute();
+                DOM.audioToggleBtn.innerText = isMuted ? '🔇' : '🔊';
+                DOM.audioToggleBtn.classList.toggle('bg-red-500');
+                DOM.audioToggleBtn.classList.toggle('bg-amber-500');
+            });
+
+            // Jalankan Gelung Utama di latar belakang
+            ciptaDuniaPermainan();
+            requestAnimationFrame(gameLoop);
+        })();
+    </script>
+</body>
+</html>
+
+```
